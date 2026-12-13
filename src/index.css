@@ -146,3 +146,10 @@
     @apply bg-transparent! dark:invert;
     }
 }
+
+/* No celular o painel recolhido cobre o rodapé: a atribuição do mapa fica acima dele. */
+@media (max-width: 767px) {
+  .maplibregl-ctrl-bottom-right {
+    bottom: 132px !important;
+  }
+}

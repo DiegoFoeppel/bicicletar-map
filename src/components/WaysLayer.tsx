@@ -1,0 +1,116 @@
+import { useEffect, useRef } from "react";
+import type { GeoJSONSource, MapMouseEvent } from "maplibre-gl";
+import type { FeatureCollection } from "geojson";
+import { useMap } from "@/components/ui/map";
+import { PROTECTION_ORDER, PROTECTION_STYLES } from "@/lib/ways";
+
+const SOURCE = "ways";
+const SELECTED = "ways-selected";
+const HIT = "ways-hit";
+/** Folga em pixels em volta do toque, para acertar linhas finas com o dedo. */
+const TOLERANCE = 6;
+
+const layerId = (protection: string) => `ways-${protection}`;
+
+type Props = {
+  data: FeatureCollection;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+};
+
+/** Desenha as vias. O MapGeoJSON do mapcn só responde a cliques em áreas, não em linhas. */
+export function WaysLayer({ data, selectedId, onSelect }: Props) {
+  const { map, isLoaded } = useMap();
+  const latest = useRef({ data, selectedId, onSelect });
+
+  useEffect(() => {
+    latest.current = { data, selectedId, onSelect };
+  });
+
+  useEffect(() => {
+    if (!map || !isLoaded) return;
+
+    // Abaixo dos rótulos, para os nomes das ruas continuarem legíveis.
+    const beforeId = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+    map.addSource(SOURCE, { type: "geojson", data: latest.current.data });
+
+    map.addLayer(
+      {
+        id: SELECTED,
+        type: "line",
+        source: SOURCE,
+        filter: ["==", ["get", "id"], latest.current.selectedId ?? ""],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#facc15", "line-width": 12, "line-opacity": 0.8 },
+      },
+      beforeId,
+    );
+    // A mais protegida é desenhada por último, por cima das outras.
+    for (const protection of [...PROTECTION_ORDER].reverse()) {
+      const { color, width, dash } = PROTECTION_STYLES[protection];
+      map.addLayer(
+        {
+          id: layerId(protection),
+          type: "line",
+          source: SOURCE,
+          filter: ["==", ["get", "protection"], protection],
+          layout: { "line-cap": dash && dash[0] >= 1 ? "butt" : "round", "line-join": "round" },
+          paint: {
+            "line-color": color,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 11, width * 0.6, 15, width * 1.4],
+            ...(dash ? { "line-dasharray": dash } : {}),
+          },
+        },
+        beforeId,
+      );
+    }
+    map.addLayer({
+      id: HIT,
+      type: "line",
+      source: SOURCE,
+      paint: { "line-width": 14, "line-opacity": 0 },
+    });
+
+    const featureAt = ({ point }: MapMouseEvent) =>
+      map.queryRenderedFeatures(
+        [
+          [point.x - TOLERANCE, point.y - TOLERANCE],
+          [point.x + TOLERANCE, point.y + TOLERANCE],
+        ],
+        { layers: [HIT] },
+      )[0];
+    const handleClick = (event: MapMouseEvent) =>
+      latest.current.onSelect((featureAt(event)?.properties.id as string) ?? null);
+    const handleMove = (event: MapMouseEvent) => {
+      map.getCanvas().style.cursor = featureAt(event) ? "pointer" : "";
+    };
+
+    map.on("click", handleClick);
+    map.on("mousemove", handleMove);
+
+    return () => {
+      map.off("click", handleClick);
+      map.off("mousemove", handleMove);
+      try {
+        for (const id of [HIT, ...PROTECTION_ORDER.map(layerId), SELECTED]) {
+          if (map.getLayer(id)) map.removeLayer(id);
+        }
+        if (map.getSource(SOURCE)) map.removeSource(SOURCE);
+      } catch {
+        // o estilo do mapa pode estar sendo trocado
+      }
+    };
+  }, [map, isLoaded]);
+
+  useEffect(() => {
+    if (!map || !isLoaded) return;
+    map.getSource<GeoJSONSource>(SOURCE)?.setData(data);
+  }, [map, isLoaded, data]);
+
+  useEffect(() => {
+    if (!map || !isLoaded || !map.getLayer(SELECTED)) return;
+    map.setFilter(SELECTED, ["==", ["get", "id"], selectedId ?? ""]);
+  }, [map, isLoaded, selectedId]);
+
+  return null;
+}
