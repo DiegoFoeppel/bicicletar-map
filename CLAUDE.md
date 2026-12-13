@@ -81,8 +81,8 @@ Regras:
   abaixo das ruas.
 - Cores e traços das classes ficam só em `src/lib/ways.ts`; dos marcadores, em `src/lib/points.ts`.
 - Num mesmo toque vale a prioridade estação > paraciclo > via.
-- O worker do MapLibre é servido pelo app (`src/lib/mapWorker.ts`). Sem isso o mapcn o baixa de
-  unpkg.com, e o primeiro desenho chegou a levar 30 s.
+- O worker do MapLibre é servido pelo app, numa alteração manual em `src/components/ui/map.tsx`.
+  O original o baixa de unpkg.com, e o primeiro desenho chegou a levar 30 s.
 
 ## Convenções
 

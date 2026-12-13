@@ -3,6 +3,9 @@
 import type * as MapLibreGL from "maplibre-gl";
 import type { PopupOptions, MarkerOptions } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+// Alterado neste projeto: o worker vem do próprio app, não de unpkg.com.
+// Ao regenerar este arquivo pelo shadcn, refaça (map.worker.test.ts avisa).
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import type * as GeoJSON from "geojson";
 import {
   createContext,
@@ -31,7 +34,7 @@ function loadMapLibre() {
     .then((lib) => {
       if (!lib.getWorkerUrl()) {
         lib.setWorkerUrl(
-          `https://unpkg.com/maplibre-gl@${lib.getVersion()}/dist/maplibre-gl-worker.mjs`,
+          workerUrl,
         );
       }
       return lib;
