@@ -21,7 +21,7 @@ type Props = {
 
 /** Desenha as vias. O MapGeoJSON do mapcn só responde a cliques em áreas, não em linhas. */
 export function WaysLayer({ data, selectedId, onSelect }: Props) {
-  const { map, isLoaded } = useMap();
+  const { map, isLoaded, resolvedTheme } = useMap();
   const latest = useRef({ data, selectedId, onSelect });
 
   useEffect(() => {
@@ -42,7 +42,12 @@ export function WaysLayer({ data, selectedId, onSelect }: Props) {
         source: SOURCE,
         filter: ["==", ["get", "id"], latest.current.selectedId ?? ""],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#facc15", "line-width": 12, "line-opacity": 0.8 },
+        // Contorno neutro, para não se confundir com as cores das classes.
+        paint: {
+          "line-color": resolvedTheme === "dark" ? "#ffffff" : "#111827",
+          "line-width": 13,
+          "line-opacity": 0.55,
+        },
       },
       beforeId,
     );
@@ -101,6 +106,8 @@ export function WaysLayer({ data, selectedId, onSelect }: Props) {
         // o estilo do mapa pode estar sendo trocado
       }
     };
+    // O tema troca o estilo do mapa, o que recria as camadas e passa por isLoaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, isLoaded]);
 
   useEffect(() => {

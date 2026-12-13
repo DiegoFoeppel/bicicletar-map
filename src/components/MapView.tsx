@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { AppPanel } from "@/components/AppPanel";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { WayCamera } from "@/components/WayCamera";
+import { WayDetails } from "@/components/WayDetails";
 import { Map, MapControls } from "@/components/ui/map";
 import { WayFilterList } from "@/components/WayFilterList";
 import { WaysLayer } from "@/components/WaysLayer";
@@ -21,34 +23,48 @@ export function MapView() {
     () => ways && { ...ways, features: ways.features.filter((w) => isVisible(w, filters)) },
     [ways, filters],
   );
+  // Derivado da lista visível: esconder a via pelo filtro também tira a seleção.
+  const selected = visibleWays?.features.find((w) => w.properties.id === selectedId) ?? null;
+
+  const selectWay = (id: string | null) => {
+    setSelectedId(id);
+    if (id) setIsOpen(true);
+  };
 
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <Map center={FORTALEZA.center} zoom={FORTALEZA.zoom}>
-        {visibleWays && <WaysLayer data={visibleWays} selectedId={selectedId} onSelect={setSelectedId} />}
+        {visibleWays && <WaysLayer data={visibleWays} selectedId={selected?.properties.id ?? null} onSelect={selectWay} />}
+        <WayCamera way={selected} isMobile={isMobile} panelOpen={isOpen} />
         {!isMobile && <MapControls position="bottom-right" className="bottom-10" />}
       </Map>
 
       <AppPanel open={isOpen} onOpenChange={setIsOpen}>
-        <header>
-          <h1 className="text-xl font-semibold">Bicicletar</h1>
-          <p className="text-sm text-muted-foreground">Mapa cicloviário de Fortaleza</p>
-        </header>
-        {isPending && <p role="status">Carregando as vias…</p>}
-        {error && (
-          <div role="alert" className="flex flex-col items-start gap-2">
-            <p className="font-medium text-destructive">Não foi possível carregar as vias.</p>
-            <Button variant="outline" onClick={() => void refetch()}>
-              Tentar novamente
-            </Button>
-          </div>
-        )}
-        {ways && (
+        {ways && selected ? (
+          <WayDetails way={selected} meta={ways.meta} onBack={() => setSelectedId(null)} />
+        ) : (
           <>
-            <WayFilterList ways={ways.features} filters={filters} onChange={setFilters} />
-            <p className="text-xs text-muted-foreground">
-              Dados de {ways.meta.dataYear}. {ways.meta.source}
-            </p>
+            <header>
+              <h1 className="text-xl font-semibold">Bicicletar</h1>
+              <p className="text-sm text-muted-foreground">Mapa cicloviário de Fortaleza</p>
+            </header>
+            {isPending && <p role="status">Carregando as vias…</p>}
+            {error && (
+              <div role="alert" className="flex flex-col items-start gap-2">
+                <p className="font-medium text-destructive">Não foi possível carregar as vias.</p>
+                <Button variant="outline" onClick={() => void refetch()}>
+                  Tentar novamente
+                </Button>
+              </div>
+            )}
+            {ways && (
+              <>
+                <WayFilterList ways={ways.features} filters={filters} onChange={setFilters} />
+                <p className="text-xs text-muted-foreground">
+                  Dados de {ways.meta.dataYear}. {ways.meta.source}
+                </p>
+              </>
+            )}
           </>
         )}
       </AppPanel>
