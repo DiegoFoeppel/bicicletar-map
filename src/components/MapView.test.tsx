@@ -117,6 +117,18 @@ describe("MapView", () => {
     expect(screen.queryByText("Funcionamento")).toBeNull();
   });
 
+  it("busca por bairro, reativa a camada escondida e abre o resultado", async () => {
+    renderView(respondByFile);
+    await screen.findByRole("button", { name: "marcador de estacoes" });
+    fireEvent.click(screen.getByRole("button", { name: "Estações" }));
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "aldeota" } });
+    fireEvent.click(screen.getByRole("button", { name: /Praça Beta/ }));
+
+    expect(screen.getByRole("heading", { name: "Praça Beta" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "marcador de estacoes" })).toBeTruthy();
+  });
+
   it("liga e desliga camadas", async () => {
     renderView(respondByFile);
     await screen.findByRole("button", { name: "marcador de estacoes" });

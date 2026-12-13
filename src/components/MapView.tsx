@@ -3,9 +3,11 @@ import { AppPanel } from "@/components/AppPanel";
 import { LayerToggles, type LayerName } from "@/components/LayerToggles";
 import { ParkingDetails, StationDetails } from "@/components/PointDetails";
 import { PointsLayer } from "@/components/PointsLayer";
+import { SearchResults } from "@/components/SearchResults";
 import { SelectionCamera, type Target } from "@/components/SelectionCamera";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Map, MapControls } from "@/components/ui/map";
 import { WayDetails } from "@/components/WayDetails";
 import { WayFilterList } from "@/components/WayFilterList";
@@ -16,6 +18,7 @@ import { useParking, useStations, useWays } from "@/hooks/useDatasets";
 import { isVisible, NO_FILTERS, toggle } from "@/lib/filters";
 import { wayBounds } from "@/lib/format";
 import { pointLayerIds } from "@/lib/points";
+import { buildIndex, search, type SearchItem } from "@/lib/search";
 
 export function MapView() {
   const isMobile = useIsMobile();
@@ -40,6 +43,13 @@ export function MapView() {
     [ways, filters, hidden],
   );
 
+  const [query, setQuery] = useState("");
+  const index = useMemo(
+    () => buildIndex(ways?.features ?? [], stations?.features ?? [], parking?.features ?? []),
+    [ways, stations, parking],
+  );
+  const searching = query.trim() !== "";
+
   // Derivado do que está visível: esconder pelo filtro ou pela camada também tira a seleção.
   const isSelected = (f: { properties: { id: string } }) => f.properties.id === selectedId;
   const way = visibleWays?.features.find(isSelected);
@@ -63,6 +73,11 @@ export function MapView() {
     select(id);
   };
   const back = () => setSelectedId(null);
+  const pick = (item: SearchItem) => {
+    // Uma via escondida pelos filtros precisa voltar a aparecer.
+    if (item.layer === "vias") setFilters(NO_FILTERS);
+    show(item.layer, item.id);
+  };
 
   const failed = [waysQuery, stationsQuery, parkingQuery].filter((q) => q.error);
 
@@ -107,8 +122,20 @@ export function MapView() {
           <>
             <header>
               <h1 className="text-xl font-semibold">Bicicletar</h1>
-              <p className="text-sm text-muted-foreground">Mapa cicloviário de Fortaleza</p>
+              {/* No celular o subtítulo sai para a busca caber no painel recolhido. */}
+              <p className="hidden text-sm text-muted-foreground md:block">
+                Mapa cicloviário de Fortaleza
+              </p>
             </header>
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onFocus={() => setIsOpen(true)}
+              placeholder="Buscar por nome ou bairro"
+              aria-label="Buscar por nome ou bairro"
+              className="shrink-0"
+            />
             {waysQuery.isPending && <p role="status">Carregando as vias…</p>}
             {failed.length > 0 && (
               <div role="alert" className="flex flex-col items-start gap-2">
@@ -118,17 +145,23 @@ export function MapView() {
                 </Button>
               </div>
             )}
-            <LayerToggles
-              hidden={hidden}
-              onToggle={(layer) => setHidden((current) => toggle(current, layer))}
-            />
-            {ways && !hidden.has("vias") && (
-              <WayFilterList ways={ways.features} filters={filters} onChange={setFilters} />
-            )}
-            {ways && (
-              <p className="text-xs text-muted-foreground">
-                Dados de {ways.meta.dataYear}. {ways.meta.source}
-              </p>
+            {searching ? (
+              <SearchResults results={search(index, query)} onPick={pick} />
+            ) : (
+              <>
+                <LayerToggles
+                  hidden={hidden}
+                  onToggle={(layer) => setHidden((current) => toggle(current, layer))}
+                />
+                {ways && !hidden.has("vias") && (
+                  <WayFilterList ways={ways.features} filters={filters} onChange={setFilters} />
+                )}
+                {ways && (
+                  <p className="text-xs text-muted-foreground">
+                    Dados de {ways.meta.dataYear}. {ways.meta.source}
+                  </p>
+                )}
+              </>
             )}
           </>
         )}
