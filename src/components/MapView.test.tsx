@@ -18,6 +18,7 @@ vi.mock("@/components/WaysLayer", () => ({
     <button onClick={() => onSelect("ciclovia-1")}>via no mapa</button>
   ),
 }));
+vi.mock("@/components/PointsLayer", () => ({ PointsLayer: () => null }));
 vi.mock("@/components/WayCamera", () => ({ WayCamera: () => null }));
 
 const renderView = (response: () => Response) => {

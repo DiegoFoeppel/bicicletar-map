@@ -2,14 +2,14 @@ import { useEffect, useRef } from "react";
 import type { GeoJSONSource, MapMouseEvent } from "maplibre-gl";
 import type { FeatureCollection } from "geojson";
 import { useMap } from "@/components/ui/map";
+import { featureNear } from "@/lib/mapHit";
 import { labelLayerId } from "@/lib/mapStyle";
+import { pointLayerIds } from "@/lib/points";
 import { PROTECTION_ORDER, PROTECTION_STYLES } from "@/lib/ways";
 
 const SOURCE = "ways";
 const SELECTED = "ways-selected";
 const HIT = "ways-hit";
-/** Folga em pixels em volta do toque, para acertar linhas finas com o dedo. */
-const TOLERANCE = 6;
 
 const layerId = (protection: string) => `ways-${protection}`;
 
@@ -77,18 +77,16 @@ export function WaysLayer({ data, selectedId, onSelect }: Props) {
       paint: { "line-width": 14, "line-opacity": 0 },
     });
 
-    const featureAt = ({ point }: MapMouseEvent) =>
-      map.queryRenderedFeatures(
-        [
-          [point.x - TOLERANCE, point.y - TOLERANCE],
-          [point.x + TOLERANCE, point.y + TOLERANCE],
-        ],
-        { layers: [HIT] },
-      )[0];
-    const handleClick = (event: MapMouseEvent) =>
+    const points = [...pointLayerIds("estacoes"), ...pointLayerIds("paraciclos")];
+    const featureAt = ({ point }: MapMouseEvent) => featureNear(map, point, [HIT]);
+    const handleClick = (event: MapMouseEvent) => {
+      // Toque em marcador é tratado pela camada de pontos.
+      if (featureNear(map, event.point, points)) return;
       latest.current.onSelect((featureAt(event)?.properties.id as string) ?? null);
+    };
     const handleMove = (event: MapMouseEvent) => {
-      map.getCanvas().style.cursor = featureAt(event) ? "pointer" : "";
+      const hit = featureNear(map, event.point, [...points, HIT]);
+      map.getCanvas().style.cursor = hit ? "pointer" : "";
     };
 
     map.on("click", handleClick);

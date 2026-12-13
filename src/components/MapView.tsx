@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { AppPanel } from "@/components/AppPanel";
+import { PointsLayer } from "@/components/PointsLayer";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { WayCamera } from "@/components/WayCamera";
@@ -9,8 +10,9 @@ import { WayFilterList } from "@/components/WayFilterList";
 import { WaysLayer } from "@/components/WaysLayer";
 import { FORTALEZA } from "@/data/city";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useWays } from "@/hooks/useWays";
+import { useParking, useStations, useWays } from "@/hooks/useDatasets";
 import { isVisible, NO_FILTERS } from "@/lib/filters";
+import { pointLayerIds } from "@/lib/points";
 
 export function MapView() {
   const isMobile = useIsMobile();
@@ -18,6 +20,8 @@ export function MapView() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data: ways, isPending, error, refetch } = useWays();
   const [filters, setFilters] = useState(NO_FILTERS);
+  const { data: stations } = useStations();
+  const { data: parking } = useParking();
 
   const visibleWays = useMemo(
     () => ways && { ...ways, features: ways.features.filter((w) => isVisible(w, filters)) },
@@ -35,6 +39,18 @@ export function MapView() {
     <main className="relative h-dvh w-full overflow-hidden">
       <Map center={FORTALEZA.center} zoom={FORTALEZA.zoom}>
         {visibleWays && <WaysLayer data={visibleWays} selectedId={selected?.properties.id ?? null} onSelect={selectWay} />}
+        {parking && (
+          <PointsLayer
+            kind="paraciclos"
+            data={parking}
+            selectedId={selectedId}
+            onSelect={selectWay}
+            above={pointLayerIds("estacoes")}
+          />
+        )}
+        {stations && (
+          <PointsLayer kind="estacoes" data={stations} selectedId={selectedId} onSelect={selectWay} />
+        )}
         <WayCamera way={selected} isMobile={isMobile} panelOpen={isOpen} />
         {!isMobile && <MapControls position="bottom-right" className="bottom-10" />}
       </Map>
