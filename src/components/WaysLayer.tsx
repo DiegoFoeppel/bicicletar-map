@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { GeoJSONSource, MapMouseEvent } from "maplibre-gl";
 import type { FeatureCollection } from "geojson";
 import { useMap } from "@/components/ui/map";
+import { labelLayerId } from "@/lib/mapStyle";
 import { PROTECTION_ORDER, PROTECTION_STYLES } from "@/lib/ways";
 
 const SOURCE = "ways";
@@ -30,8 +31,8 @@ export function WaysLayer({ data, selectedId, onSelect }: Props) {
   useEffect(() => {
     if (!map || !isLoaded) return;
 
-    // Abaixo dos rótulos, para os nomes das ruas continuarem legíveis.
-    const beforeId = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+    // Acima das ruas do mapa base e abaixo dos nomes, para continuarem legíveis.
+    const beforeId = labelLayerId(map.getStyle().layers);
     map.addSource(SOURCE, { type: "geojson", data: latest.current.data });
 
     map.addLayer(
