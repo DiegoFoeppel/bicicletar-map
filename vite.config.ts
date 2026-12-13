@@ -11,6 +11,8 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
   },
   plugins: [react(), tailwindcss()],
+  // O MapLibre passa de 1 MB sozinho; já fica em um arquivo à parte, carregado sob demanda.
+  build: { chunkSizeWarningLimit: 1200 },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
