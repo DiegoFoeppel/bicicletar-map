@@ -1,6 +1,6 @@
-import { ArrowLeft } from "lucide-react";
+import { DetailList } from "@/components/DetailList";
 import { LineSample } from "@/components/LineSample";
-import { Button } from "@/components/ui/button";
+import { PanelHeader } from "@/components/PanelHeader";
 import type { DatasetMeta, WayFeature } from "@/data/types";
 import {
   DIRECTION_LABELS,
@@ -21,7 +21,6 @@ export function WayDetails({ way, meta, onBack }: Props) {
   const p = way.properties;
   const style = PROTECTION_STYLES[p.protection];
 
-  // Campos sem valor na fonte não aparecem.
   const rows: [string, string | null][] = [
     ["Tipo", KIND_LABELS[p.kind]],
     ["Separação", formatSeparators(p.separators) || null],
@@ -35,15 +34,7 @@ export function WayDetails({ way, meta, onBack }: Props) {
 
   return (
     <article className="flex flex-col gap-3">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1 border-l-4 pl-2" style={{ borderColor: style.color }}>
-          <h2 className="text-lg leading-tight font-semibold">{p.name}</h2>
-          {p.stretch && <p className="text-sm text-muted-foreground">{p.stretch}</p>}
-        </div>
-        <Button variant="ghost" size="icon-lg" onClick={onBack} aria-label="Voltar">
-          <ArrowLeft className="size-6" />
-        </Button>
-      </div>
+      <PanelHeader title={p.name} subtitle={p.stretch} color={style.color} onBack={onBack} />
 
       <div className="flex items-center gap-3 rounded-md bg-muted p-3">
         <LineSample {...style} />
@@ -53,17 +44,7 @@ export function WayDetails({ way, meta, onBack }: Props) {
         </div>
       </div>
 
-      <dl className="flex flex-col divide-y text-sm">
-        {rows.map(
-          ([label, value]) =>
-            value && (
-              <div key={label} className="flex justify-between gap-4 py-2">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="text-right">{value}</dd>
-              </div>
-            ),
-        )}
-      </dl>
+      <DetailList rows={rows} />
 
       <p className="text-xs text-muted-foreground">
         Dados de {meta.dataYear}

@@ -18,11 +18,34 @@ vi.mock("@/components/WaysLayer", () => ({
     <button onClick={() => onSelect("ciclovia-1")}>via no mapa</button>
   ),
 }));
-vi.mock("@/components/PointsLayer", () => ({ PointsLayer: () => null }));
-vi.mock("@/components/WayCamera", () => ({ WayCamera: () => null }));
+vi.mock("@/components/PointsLayer", () => ({
+  PointsLayer: ({ kind, onSelect }: { kind: string; onSelect: (id: string) => void }) => (
+    <button onClick={() => onSelect(kind === "estacoes" ? "estacao-1" : "paraciclo-1")}>
+      marcador de {kind}
+    </button>
+  ),
+}));
+vi.mock("@/components/SelectionCamera", () => ({ SelectionCamera: () => null }));
 
-const renderView = (response: () => Response) => {
-  vi.stubGlobal("fetch", vi.fn(async () => response()));
+const pointSet = (properties: object) => ({
+  meta: dataset.meta,
+  features: [{ type: "Feature", geometry: { type: "Point", coordinates: [-38.5, -3.73] }, properties }],
+});
+
+const respondByFile = (url: string) => {
+  if (url.endsWith("estacoes.json")) {
+    const station = { id: "estacao-1", name: "Praça Beta", district: "Aldeota", region: "SR 2", docks: 12, openedOn: null, sponsor: null };
+    return new Response(JSON.stringify(pointSet(station)));
+  }
+  if (url.endsWith("paraciclos.json")) {
+    const rack = { id: "paraciclo-1", name: "Mercado Gama", type: "paraciclo", racks: 3, lockerSpots: null, hours: null };
+    return new Response(JSON.stringify(pointSet(rack)));
+  }
+  return new Response(JSON.stringify(dataset));
+};
+
+const renderView = (response: (url: string) => Response) => {
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => response(url)));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -36,7 +59,7 @@ const dataset = {
   features: [
     {
       type: "Feature",
-      geometry: null,
+      geometry: { type: "LineString", coordinates: [[-38.5, -3.73], [-38.51, -3.74]] },
       properties: {
         id: "ciclovia-1",
         kind: "ciclovia",
@@ -80,6 +103,29 @@ describe("MapView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
     expect(screen.getByRole("group", { name: "Proteção" })).toBeTruthy();
+  });
+
+  it("abre a ficha da estação e vai até o paraciclo próximo", async () => {
+    renderView(respondByFile);
+
+    fireEvent.click(await screen.findByRole("button", { name: "marcador de estacoes" }));
+    expect(screen.getByRole("heading", { name: "Praça Beta" })).toBeTruthy();
+    expect(screen.getByText("Vagas cadastradas")).toBeTruthy();
+
+    fireEvent.click(await screen.findByRole("button", { name: /Mercado Gama/ }));
+    expect(screen.getByRole("heading", { name: "Mercado Gama" })).toBeTruthy();
+    expect(screen.queryByText("Funcionamento")).toBeNull();
+  });
+
+  it("liga e desliga camadas", async () => {
+    renderView(respondByFile);
+    await screen.findByRole("button", { name: "marcador de estacoes" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Estações" }));
+    expect(screen.queryByRole("button", { name: "marcador de estacoes" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Vias" }));
+    expect(screen.queryByRole("group", { name: "Proteção" })).toBeNull();
   });
 
   it("mostra o erro quando os dados não carregam", async () => {

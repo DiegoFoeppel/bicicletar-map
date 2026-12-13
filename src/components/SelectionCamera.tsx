@@ -1,21 +1,21 @@
 import { useEffect } from "react";
 import { useMap } from "@/components/ui/map";
-import type { WayFeature } from "@/data/types";
-import { wayBounds } from "@/lib/format";
 
 /** Largura do painel lateral (w-96). */
 const SIDEBAR = 384;
 const MARGIN = 48;
 
-type Props = { way: WayFeature | null; isMobile: boolean; panelOpen: boolean };
+export type Target = { id: string; bounds: [[number, number], [number, number]] };
 
-/** Enquadra a via selecionada na parte do mapa que o painel não cobre. */
-export function WayCamera({ way, isMobile, panelOpen }: Props) {
+type Props = { target: Target | null; isMobile: boolean; panelOpen: boolean };
+
+/** Enquadra o item selecionado na parte do mapa que o painel não cobre. */
+export function SelectionCamera({ target, isMobile, panelOpen }: Props) {
   const { map, isLoaded } = useMap();
 
   useEffect(() => {
-    if (!map || !isLoaded || !way) return;
-    map.fitBounds(wayBounds(way), {
+    if (!map || !isLoaded || !target) return;
+    map.fitBounds(target.bounds, {
       padding: {
         top: MARGIN,
         right: MARGIN,
@@ -25,9 +25,9 @@ export function WayCamera({ way, isMobile, panelOpen }: Props) {
       maxZoom: 16,
       duration: 800,
     });
-    // Só reposiciona ao trocar de via: abrir ou fechar o painel não deve mexer no mapa.
+    // Só reposiciona ao trocar de item: abrir ou fechar o painel não deve mexer no mapa.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, isLoaded, way?.properties.id]);
+  }, [map, isLoaded, target?.id]);
 
   return null;
 }
