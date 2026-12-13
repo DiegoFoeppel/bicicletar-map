@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { AboutDialog } from "@/components/AboutDialog";
 import { AppPanel } from "@/components/AppPanel";
 import { LayerToggles, type LayerName } from "@/components/LayerToggles";
 import { ParkingDetails, StationDetails } from "@/components/PointDetails";
@@ -161,13 +162,14 @@ export function MapView() {
                     Dados de {ways.meta.dataYear}. {ways.meta.source}
                   </p>
                 )}
+                <AboutDialog meta={ways?.meta} />
               </>
             )}
           </>
         )}
       </AppPanel>
 
-      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-[60]">
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-40">
         <ThemeToggle />
       </div>
     </main>
