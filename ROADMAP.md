@@ -51,11 +51,11 @@ informação e 40 compartilhadas.
 
 ## Fase 3: Estações e paraciclos
 
-- [ ] Marcadores com agrupamento (cluster)
-- [ ] Ficha da estação: nome, bairro, regional, vagas cadastradas, inauguração
-- [ ] Ficha do paraciclo: local, tipo, quantidade, horário do bicicletário
-- [ ] Busca por nome e bairro
-- [ ] Ligar e desligar camadas
+- [x] Marcadores com agrupamento (cluster)
+- [x] Ficha da estação: nome, bairro, regional, vagas cadastradas, inauguração
+- [x] Ficha do paraciclo: local, tipo, quantidade, horário do bicicletário
+- [x] Busca por nome e bairro
+- [x] Ligar e desligar camadas
 
 **Pronto quando:** todo marcador é clicável.
 

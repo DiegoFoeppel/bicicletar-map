@@ -13,8 +13,8 @@ prefeitura e deixa clicar em cada via, estação e paraciclo, o que o mapa ofici
 
 As fases e o que falta fazer estão em [`ROADMAP.md`](ROADMAP.md).
 
-**Estado atual:** Fases 0 a 2 concluídas (vias no mapa com filtros e detalhes; estações e paraciclos já
-estão em `public/data/`, mas o app ainda não os mostra). O que
+**Estado atual:** Fases 0 a 3 concluídas (vias, estações e paraciclos no mapa, com fichas, filtros,
+camadas e busca). Falta a Fase 4 (publicar). O que
 estiver marcado como **previsto** ainda não existe. Atualize este arquivo quando passar a existir.
 
 ## Stack
@@ -41,8 +41,8 @@ scripts/          fetch-data.ts; lib/ tem a normalização, a classificação e 
 public/data/      vias.json, estacoes.json e paraciclos.json (GeoJSON gerado, versionado)
 src/components/   telas e componentes (ui/ é gerado por shadcn e mapcn)
 src/data/         cidade, types.ts (formato dos JSON) e load.ts (carga)
-src/hooks/        useWays, use-mobile
-src/lib/          funções puras: estilos das classes, filtros, formatação, camadas do mapa
+src/hooks/        useDatasets, use-mobile
+src/lib/          funções puras: estilos, filtros, busca, distância, formatação, utilidades do mapa
 ```
 
 ## Dados
@@ -79,7 +79,10 @@ Regras:
 - As vias são desenhadas por `WaysLayer`: o `MapGeoJSON` do mapcn só responde a clique em áreas.
 - Desenhe acima das ruas do mapa base usando `labelLayerId`; o primeiro rótulo do estilo escuro fica
   abaixo das ruas.
-- Cores e traços das classes ficam só em `src/lib/ways.ts`.
+- Cores e traços das classes ficam só em `src/lib/ways.ts`; dos marcadores, em `src/lib/points.ts`.
+- Num mesmo toque vale a prioridade estação > paraciclo > via.
+- O worker do MapLibre é servido pelo app (`src/lib/mapWorker.ts`). Sem isso o mapcn o baixa de
+  unpkg.com, e o primeiro desenho chegou a levar 30 s.
 
 ## Convenções
 
