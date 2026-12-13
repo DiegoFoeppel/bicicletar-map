@@ -15,27 +15,30 @@ Regras e detalhes dos dados estão em [`CLAUDE.md`](CLAUDE.md).
 
 ## Fase 1: Dados
 
-- [ ] Script `data:fetch` para as camadas 578, 819, 576, 533 e 793
-- [ ] Normalizar nomes de campo, texto, datas e geometrias
-- [ ] Classificar cada via (ver abaixo)
-- [ ] Validar o resultado e falhar se uma camada vier vazia, inválida ou muito menor que a anterior
-- [ ] Gravar JSON em `public/data/`, com a data do download e o ano do dado
-- [ ] Testes da normalização e da classificação
+- [x] Script `data:fetch` para as camadas 578, 819, 576, 533 e 793
+- [x] Normalizar nomes de campo, texto, datas e geometrias
+- [x] Classificar cada via (ver abaixo)
+- [x] Validar o resultado e falhar se uma camada vier vazia, inválida ou muito menor que a anterior
+- [x] Gravar JSON em `public/data/`, com a data do download e o ano do dado
+- [x] Testes da normalização e da classificação
 
 **Pronto quando:** um único comando gera os JSON e os testes passam.
 
-### Classes de qualidade (proposta)
+### Classes de qualidade
 
 | Classe | Critério |
 |---|---|
 | Separada fisicamente | Ciclovia |
-| Delimitada | Ciclofaixa com tachão ou balizador |
+| Delimitada | Ciclofaixa com elemento físico (tachão, balizador, gelo baiano, jardineira etc.) |
 | Pintada | Ciclofaixa só com pintura ou buffer |
 | Compartilhada | Ciclorrota |
-| Sem informação | Separação vazia ou "-" em ciclofaixa |
+| Sem informação | Ciclofaixa sem separador informado |
 
-Quando uma via tiver mais de um elemento (ex.: "buffer e tachões"), vale o mais protetor. Revisar a
-tabela com os valores reais antes de fechar.
+Quando uma via tem mais de um elemento (ex.: "buffer e tachões"), vale o mais protetor.
+
+Resultado em 13/12/2026: 176 separadas, 345 delimitadas, 7 pintadas, 7 sem informação e
+40 compartilhadas. Como quase toda ciclofaixa é "delimitada", vale decidir na Fase 2 se essa classe
+precisa ser dividida (ex.: com balizador ou buffer × só tachão).
 
 ## Fase 2: Vias no mapa
 

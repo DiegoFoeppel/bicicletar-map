@@ -13,7 +13,8 @@ prefeitura e deixa clicar em cada via, estação e paraciclo, o que o mapa ofici
 
 As fases e o que falta fazer estão em [`ROADMAP.md`](ROADMAP.md).
 
-**Estado atual:** Fase 0 concluída (projeto base com o mapa de Fortaleza e tema claro/escuro). O que
+**Estado atual:** Fases 0 e 1 concluídas (mapa base com tema claro/escuro e dados em `public/data/`; o
+app ainda não lê os dados). O que
 estiver marcado como **previsto** ainda não existe. Atualize este arquivo quando passar a existir.
 
 ## Stack
@@ -29,17 +30,19 @@ Sem backend, sem Next.js e sem Mapbox. Se algo passar a exigir servidor, avise a
 - `npm run build`: `tsc -b && vite build`
 - `npm run lint`: ESLint (ignora `src/components/ui`, que é gerado)
 - `npm test`: Vitest, uma execução
-- `npm run data:fetch` (previsto): baixa, limpa, valida e grava os dados em `public/data/`
+- `npm run data:fetch`: baixa, limpa, valida e grava os dados em `public/data/` (Node 22.18+). Falha
+  se uma camada vier vazia, sem os campos esperados ou com menos de 90% do total anterior
+  (`-- --force` ignora só a comparação de total)
 
 ## Estrutura
 
 ```
-scripts/          (previsto) download e normalização dos dados
-public/data/      (previsto) JSON gerado, versionado no Git
+scripts/          fetch-data.ts; lib/ tem a normalização, a classificação e a validação
+public/data/      vias.json, estacoes.json e paraciclos.json (GeoJSON gerado, versionado)
 src/components/   telas e componentes (ui/ é gerado por shadcn e mapcn)
-src/data/         cidade (centro e zoom); previsto: carga e consultas dos JSON
+src/data/         cidade e types.ts (formato dos JSON); previsto: carga e consultas
 src/hooks/        (previsto)
-src/lib/          utilitários; previsto: geo e classificação de vias
+src/lib/          utilitários; previsto: geo
 ```
 
 ## Dados
@@ -64,8 +67,9 @@ Regras:
 - Use a camada 533 para estações. A camada Unimed (374) não se soma a ela: 93 das suas 94 estações
   já estão na 533.
 - "Protegida" só existe nas ciclovias. A qualidade de uma via vem da camada mais o campo
-  `separacao_agregado`.
-- `pavimento` e `separacao_agregado` têm variações de caixa e grafia e valores vazios. Normalize no
+  `elementos_de_separacao` e
+  `separacao_agregado` juntos (o segundo sozinho perde informação). Regra em `scripts/lib/ways.ts`.
+- `pavimento` e os campos de separação têm variações de caixa e grafia e valores vazios. Normalize no
   script, não na interface.
 - O navegador só lê `public/data/`, nunca a API da prefeitura.
 - Não edite `public/data/` à mão. Corrija o script e gere de novo.
@@ -73,7 +77,8 @@ Regras:
 ## Convenções
 
 - Interface em pt-BR, mobile first.
-- `@/` aponta para `src/`.
+- `@/` aponta para `src/`. Em `scripts/`, o Node roda o TypeScript direto: use import relativo com
+  `.ts`, sem `@/`.
 - Testes rodam em jsdom, sem WebGL: simule `@/components/ui/map` e confira o mapa no navegador.
 - Testes ao lado do código (`src/**/*.test.{ts,tsx}`).
 - Commits pequenos e separados por assunto. Mudanças triviais vão junto de outras relacionadas.
