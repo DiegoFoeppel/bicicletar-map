@@ -4,7 +4,8 @@ export type WayKind = "ciclovia" | "ciclofaixa" | "ciclorrota";
 
 export type ProtectionClass =
   | "separada"
-  | "delimitada"
+  | "reforcada"
+  | "tachao"
   | "pintada"
   | "compartilhada"
   | "sem-informacao";

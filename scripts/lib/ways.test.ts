@@ -40,7 +40,11 @@ describe("classify", () => {
   });
 
   it("vale o elemento mais protetor na ciclofaixa", () => {
-    expect(classify("ciclofaixa", ["buffer", "tachao"])).toBe("delimitada");
+    expect(classify("ciclofaixa", ["buffer", "tachao"])).toBe("reforcada");
+    expect(classify("ciclofaixa", ["tachao", "balizador"])).toBe("reforcada");
+    expect(classify("ciclofaixa", ["balizador"])).toBe("reforcada");
+    expect(classify("ciclofaixa", ["tachao"])).toBe("tachao");
+    expect(classify("ciclofaixa", ["tachao", "pintura"])).toBe("tachao");
     expect(classify("ciclofaixa", ["buffer"])).toBe("pintada");
     expect(classify("ciclofaixa", ["pintura"])).toBe("pintada");
     expect(classify("ciclofaixa", [])).toBe("sem-informacao");

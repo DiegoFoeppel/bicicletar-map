@@ -36,8 +36,11 @@ export function classify(kind: WayKind, separators: Separator[]): ProtectionClas
   if (kind === "ciclovia") return "separada";
   if (kind === "ciclorrota") return "compartilhada";
   if (separators.length === 0) return "sem-informacao";
-  const onlyMarking = separators.every((s) => s === "buffer" || s === "pintura");
-  return onlyMarking ? "pintada" : "delimitada";
+  const physical = separators.filter((s) => s !== "buffer" && s !== "pintura");
+  if (physical.length === 0) return "pintada";
+  // reforçada: algo além do tachão (balizador, jardineira etc.) ou uma faixa de buffer
+  const onlyStuds = physical.every((s) => s === "tachao") && !separators.includes("buffer");
+  return onlyStuds ? "tachao" : "reforcada";
 }
 
 export function parsePavement(value: unknown): Pavement[] {
