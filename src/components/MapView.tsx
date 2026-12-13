@@ -1,24 +1,31 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AppPanel } from "@/components/AppPanel";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Map, MapControls } from "@/components/ui/map";
-import { WayLegend } from "@/components/WayLegend";
+import { WayFilterList } from "@/components/WayFilterList";
 import { WaysLayer } from "@/components/WaysLayer";
 import { FORTALEZA } from "@/data/city";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useWays } from "@/hooks/useWays";
+import { isVisible, NO_FILTERS } from "@/lib/filters";
 
 export function MapView() {
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(!isMobile);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data: ways, isPending, error, refetch } = useWays();
+  const [filters, setFilters] = useState(NO_FILTERS);
+
+  const visibleWays = useMemo(
+    () => ways && { ...ways, features: ways.features.filter((w) => isVisible(w, filters)) },
+    [ways, filters],
+  );
 
   return (
     <main className="relative h-dvh w-full overflow-hidden">
       <Map center={FORTALEZA.center} zoom={FORTALEZA.zoom}>
-        {ways && <WaysLayer data={ways} selectedId={selectedId} onSelect={setSelectedId} />}
+        {visibleWays && <WaysLayer data={visibleWays} selectedId={selectedId} onSelect={setSelectedId} />}
         {!isMobile && <MapControls position="bottom-right" className="bottom-10" />}
       </Map>
 
@@ -38,7 +45,7 @@ export function MapView() {
         )}
         {ways && (
           <>
-            <WayLegend />
+            <WayFilterList ways={ways.features} filters={filters} onChange={setFilters} />
             <p className="text-xs text-muted-foreground">
               Dados de {ways.meta.dataYear}. {ways.meta.source}
             </p>

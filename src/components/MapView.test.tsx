@@ -38,7 +38,7 @@ describe("MapView", () => {
 
     expect(screen.getByTestId("map").dataset.center).toBe(FORTALEZA.center.join(","));
     expect(await screen.findByText(/Dados de 2026\. Fonte: teste/)).toBeTruthy();
-    expect(screen.getByRole("list", { name: "Legenda" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Proteção" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Alternar tema" })).toBeTruthy();
   });
 
