@@ -5,11 +5,11 @@ Regras e detalhes dos dados estão em [`CLAUDE.md`](CLAUDE.md).
 
 ## Fase 0: Fundação
 
-- [ ] Criar o projeto com Vite, React e TypeScript
-- [ ] Configurar Tailwind v4, shadcn e o registro `@mapcn` (`components.json`)
-- [ ] Configurar ESLint, Vitest e o alias `@/`
-- [ ] `git init`, `.gitignore` e primeiro commit
-- [ ] Exibir o mapa centrado em Fortaleza
+- [x] Criar o projeto com Vite, React e TypeScript
+- [x] Configurar Tailwind v4, shadcn e o registro `@mapcn` (`components.json`)
+- [x] Configurar ESLint, Vitest e o alias `@/`
+- [x] `git init`, `.gitignore` e primeiro commit
+- [x] Exibir o mapa centrado em Fortaleza
 
 **Pronto quando:** o mapa abre com `npm run dev`, e `build`, `lint` e `test` passam.
 

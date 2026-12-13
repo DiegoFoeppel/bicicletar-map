@@ -13,33 +13,33 @@ prefeitura e deixa clicar em cada via, estação e paraciclo, o que o mapa ofici
 
 As fases e o que falta fazer estão em [`ROADMAP.md`](ROADMAP.md).
 
-**Estado atual:** só há documentação. Tudo o que está descrito abaixo como comando, pasta ou código
-está **previsto**. Atualize este arquivo quando cada parte passar a existir.
+**Estado atual:** Fase 0 concluída (projeto base com o mapa de Fortaleza e tema claro/escuro). O que
+estiver marcado como **previsto** ainda não existe. Atualize este arquivo quando passar a existir.
 
-## Stack (prevista)
+## Stack
 
 React 19, TypeScript, Vite, Tailwind v4, shadcn, mapcn (MapLibre GL, mapa base do OpenFreeMap),
-TanStack Query, Vitest, deploy na Vercel.
+Vitest. Previstos: TanStack Query e deploy na Vercel.
 
 Sem backend, sem Next.js e sem Mapbox. Se algo passar a exigir servidor, avise antes de implementar.
 
-## Comandos (previstos)
+## Comandos
 
 - `npm run dev`: servidor de desenvolvimento
 - `npm run build`: `tsc -b && vite build`
-- `npm run lint`: ESLint
+- `npm run lint`: ESLint (ignora `src/components/ui`, que é gerado)
 - `npm test`: Vitest, uma execução
-- `npm run data:fetch`: baixa, limpa, valida e grava os dados em `public/data/`
+- `npm run data:fetch` (previsto): baixa, limpa, valida e grava os dados em `public/data/`
 
-## Estrutura (prevista)
+## Estrutura
 
 ```
-scripts/          download e normalização dos dados
-public/data/      JSON gerado, versionado no Git
+scripts/          (previsto) download e normalização dos dados
+public/data/      (previsto) JSON gerado, versionado no Git
 src/components/   telas e componentes (ui/ é gerado por shadcn e mapcn)
-src/data/         carga e consultas dos JSON
-src/hooks/
-src/lib/          funções puras (geo, classificação de vias)
+src/data/         cidade (centro e zoom); previsto: carga e consultas dos JSON
+src/hooks/        (previsto)
+src/lib/          utilitários; previsto: geo e classificação de vias
 ```
 
 ## Dados
@@ -74,6 +74,7 @@ Regras:
 
 - Interface em pt-BR, mobile first.
 - `@/` aponta para `src/`.
+- Testes rodam em jsdom, sem WebGL: simule `@/components/ui/map` e confira o mapa no navegador.
 - Testes ao lado do código (`src/**/*.test.{ts,tsx}`).
 - Commits pequenos e separados por assunto. Mudanças triviais vão junto de outras relacionadas.
 
