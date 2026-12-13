@@ -13,14 +13,14 @@ prefeitura e deixa clicar em cada via, estação e paraciclo, o que o mapa ofici
 
 As fases e o que falta fazer estão em [`ROADMAP.md`](ROADMAP.md).
 
-**Estado atual:** Fases 0 e 1 concluídas (mapa base com tema claro/escuro e dados em `public/data/`; o
-app ainda não lê os dados). O que
+**Estado atual:** Fases 0 a 2 concluídas (vias no mapa com filtros e detalhes; estações e paraciclos já
+estão em `public/data/`, mas o app ainda não os mostra). O que
 estiver marcado como **previsto** ainda não existe. Atualize este arquivo quando passar a existir.
 
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind v4, shadcn, mapcn (MapLibre GL, mapa base do OpenFreeMap),
-Vitest. Previstos: TanStack Query e deploy na Vercel.
+TanStack Query, Vitest. Previsto: deploy na Vercel.
 
 Sem backend, sem Next.js e sem Mapbox. Se algo passar a exigir servidor, avise antes de implementar.
 
@@ -40,9 +40,9 @@ Sem backend, sem Next.js e sem Mapbox. Se algo passar a exigir servidor, avise a
 scripts/          fetch-data.ts; lib/ tem a normalização, a classificação e a validação
 public/data/      vias.json, estacoes.json e paraciclos.json (GeoJSON gerado, versionado)
 src/components/   telas e componentes (ui/ é gerado por shadcn e mapcn)
-src/data/         cidade e types.ts (formato dos JSON); previsto: carga e consultas
-src/hooks/        (previsto)
-src/lib/          utilitários; previsto: geo
+src/data/         cidade, types.ts (formato dos JSON) e load.ts (carga)
+src/hooks/        useWays, use-mobile
+src/lib/          funções puras: estilos das classes, filtros, formatação, camadas do mapa
 ```
 
 ## Dados
@@ -73,6 +73,13 @@ Regras:
   script, não na interface.
 - O navegador só lê `public/data/`, nunca a API da prefeitura.
 - Não edite `public/data/` à mão. Corrija o script e gere de novo.
+
+## Mapa
+
+- As vias são desenhadas por `WaysLayer`: o `MapGeoJSON` do mapcn só responde a clique em áreas.
+- Desenhe acima das ruas do mapa base usando `labelLayerId`; o primeiro rótulo do estilo escuro fica
+  abaixo das ruas.
+- Cores e traços das classes ficam só em `src/lib/ways.ts`.
 
 ## Convenções
 

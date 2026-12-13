@@ -29,23 +29,23 @@ Regras e detalhes dos dados estão em [`CLAUDE.md`](CLAUDE.md).
 | Classe | Critério |
 |---|---|
 | Separada fisicamente | Ciclovia |
-| Delimitada | Ciclofaixa com elemento físico (tachão, balizador, gelo baiano, jardineira etc.) |
+| Reforçada | Ciclofaixa com balizador, jardineira, gelo baiano etc., ou tachão com buffer |
+| Só tachão | Ciclofaixa cujo único elemento físico é o tachão |
 | Pintada | Ciclofaixa só com pintura ou buffer |
 | Compartilhada | Ciclorrota |
 | Sem informação | Ciclofaixa sem separador informado |
 
 Quando uma via tem mais de um elemento (ex.: "buffer e tachões"), vale o mais protetor.
 
-Resultado em 13/12/2026: 176 separadas, 345 delimitadas, 7 pintadas, 7 sem informação e
-40 compartilhadas. Como quase toda ciclofaixa é "delimitada", vale decidir na Fase 2 se essa classe
-precisa ser dividida (ex.: com balizador ou buffer × só tachão).
+Resultado em 13/12/2026: 176 separadas, 107 reforçadas, 238 só tachão, 7 pintadas, 7 sem
+informação e 40 compartilhadas.
 
 ## Fase 2: Vias no mapa
 
-- [ ] Desenhar as linhas com cor por classe (cores e traços distinguíveis também sem depender só da cor)
-- [ ] Legenda
-- [ ] Filtros por tipo e classe
-- [ ] Clique na via: nome, trecho, tipo, separação, pavimento, sentido, extensão e ano de implantação
+- [x] Desenhar as linhas com cor por classe (cores e traços distinguíveis também sem depender só da cor)
+- [x] Legenda
+- [x] Filtros por tipo e classe
+- [x] Clique na via: nome, trecho, tipo, separação, pavimento, sentido, extensão e ano de implantação
 
 **Pronto quando:** toda via é clicável, inclusive no celular.
 
@@ -61,8 +61,8 @@ precisa ser dividida (ex.: com balizador ou buffer × só tachão).
 
 ## Fase 4: Publicar a v1
 
-- [ ] Painel lateral no desktop e painel inferior no celular
-- [ ] Tema claro e escuro
+- [x] Painel lateral no desktop e painel inferior no celular (feito na Fase 2)
+- [x] Tema claro e escuro (feito na Fase 0)
 - [ ] Janela "Sobre e fontes", com a atribuição da prefeitura, do OpenStreetMap e o aviso de projeto independente
 - [ ] README
 - [ ] Deploy na Vercel, com cache de `/data/*`
