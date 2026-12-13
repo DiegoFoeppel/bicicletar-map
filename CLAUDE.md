@@ -14,13 +14,13 @@ prefeitura e deixa clicar em cada via, estação e paraciclo, o que o mapa ofici
 As fases e o que falta fazer estão em [`ROADMAP.md`](ROADMAP.md).
 
 **Estado atual:** Fases 0 a 3 concluídas (vias, estações e paraciclos no mapa, com fichas, filtros,
-camadas e busca). Falta a Fase 4 (publicar). O que
+camadas e busca). A Fase 4 está pronta no código; falta o deploy na Vercel. O que
 estiver marcado como **previsto** ainda não existe. Atualize este arquivo quando passar a existir.
 
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind v4, shadcn, mapcn (MapLibre GL, mapa base do OpenFreeMap),
-TanStack Query, Vitest. Previsto: deploy na Vercel.
+TanStack Query, Vitest. Deploy previsto na Vercel.
 
 Sem backend, sem Next.js e sem Mapbox. Se algo passar a exigir servidor, avise antes de implementar.
 

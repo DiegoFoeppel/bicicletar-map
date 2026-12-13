@@ -63,9 +63,10 @@ informação e 40 compartilhadas.
 
 - [x] Painel lateral no desktop e painel inferior no celular (feito na Fase 2)
 - [x] Tema claro e escuro (feito na Fase 0)
-- [ ] Janela "Sobre e fontes", com a atribuição da prefeitura, do OpenStreetMap e o aviso de projeto independente
-- [ ] README
-- [ ] Deploy na Vercel, com cache de `/data/*`
+- [x] Janela "Sobre e fontes", com a atribuição da prefeitura, do OpenStreetMap e o aviso de projeto independente
+- [x] README
+- [x] `vercel.json` com cache de `/data/*`
+- [ ] Deploy na Vercel (importar o repositório)
 
 **Pronto quando:** está no ar e dá para usar no celular.
 
