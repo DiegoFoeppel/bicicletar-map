@@ -64,6 +64,29 @@ export type ParkingProperties = {
   racks: number | null;
   lockerSpots: number | null;
   hours: string | null;
+  /** Os três abaixo só existem nos paraciclos do OpenStreetMap. */
+  spots?: number | null;
+  customersOnly?: boolean;
+  osm?: OsmRef;
+};
+
+export type OsmRef = {
+  /** Página do item no OpenStreetMap, para conferir ou corrigir. */
+  url: string;
+  /** AAAA-MM-DD da última edição. */
+  editedOn: string;
+};
+
+export type ShopProperties = {
+  id: string;
+  name: string;
+  address: string | null;
+  district: string | null;
+  phone: string | null;
+  website: string | null;
+  hours: string | null;
+  repairs: boolean;
+  osm: OsmRef;
 };
 
 export type DatasetMeta = {
@@ -80,3 +103,4 @@ export type Dataset<F extends Feature> = FeatureCollection<F["geometry"], F["pro
 export type WayFeature = Feature<LineString | MultiLineString, WayProperties>;
 export type StationFeature = Feature<Point, StationProperties>;
 export type ParkingFeature = Feature<Point, ParkingProperties>;
+export type ShopFeature = Feature<Point, ShopProperties>;

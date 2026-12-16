@@ -95,7 +95,7 @@ export function countLayers({ vias, estacoes, paraciclos }: Partial<Datasets>): 
 }
 
 /** Uma feature por linha: arquivo pequeno e diff legível no Git. */
-export function serialize(data: Datasets[keyof Datasets]): string {
+export function serialize(data: { meta: object; features: object[] }): string {
   const features = data.features.map((f) => JSON.stringify(f)).join(",\n");
   return `{"type":"FeatureCollection","meta":${JSON.stringify(data.meta)},"features":[\n${features}\n]}\n`;
 }

@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "data:fetch": "node scripts/fetch-data.ts"
+    "data:fetch": "node scripts/fetch-data.ts",
+    "data:fetch-osm": "node scripts/fetch-osm.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
