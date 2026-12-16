@@ -16,16 +16,27 @@ export function WayFilterList({ ways, filters, onChange }: Props) {
   const filtered = filters.hiddenKinds.size + filters.hiddenClasses.size > 0;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div role="group" aria-label="Tipo de via" className="flex flex-wrap gap-2">
+    <section className="flex shrink-0 flex-col gap-3 rounded-lg border p-3">
+      <div className="flex h-6 items-center justify-between">
+        <h2 className="text-sm font-semibold">Filtrar vias</h2>
+        {filtered && (
+          <Button variant="link" size="sm" className="px-0" onClick={() => onChange(NO_FILTERS)}>
+            Mostrar tudo
+          </Button>
+        )}
+      </div>
+
+      <h3 className="text-xs font-semibold text-muted-foreground uppercase">Tipo</h3>
+      <div role="group" aria-label="Tipo de via" className="grid grid-cols-3 gap-2">
         {KIND_ORDER.map((kind) => {
           const on = !filters.hiddenKinds.has(kind);
           return (
             <Button
               key={kind}
               size="sm"
-              variant={on ? "default" : "outline"}
+              variant={on ? "secondary" : "outline"}
               aria-pressed={on}
+              className={cn("rounded-full", !on && "text-muted-foreground line-through")}
               onClick={() =>
                 onChange({ ...filters, hiddenKinds: toggle(filters.hiddenKinds, kind) })
               }
@@ -36,6 +47,7 @@ export function WayFilterList({ ways, filters, onChange }: Props) {
         })}
       </div>
 
+      <h3 className="text-xs font-semibold text-muted-foreground uppercase">Proteção</h3>
       <div role="group" aria-label="Proteção" className="flex flex-col gap-1">
         {PROTECTION_ORDER.map((protection) => {
           const style = PROTECTION_STYLES[protection];
@@ -53,7 +65,7 @@ export function WayFilterList({ ways, filters, onChange }: Props) {
                 })
               }
               className={cn(
-                "-mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+                "-mx-2 flex items-center gap-3 rounded-md px-2 py-1 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
                 !on && "opacity-40",
               )}
             >
@@ -67,12 +79,6 @@ export function WayFilterList({ ways, filters, onChange }: Props) {
           );
         })}
       </div>
-
-      {filtered && (
-        <Button variant="ghost" size="sm" className="self-start" onClick={() => onChange(NO_FILTERS)}>
-          Mostrar tudo
-        </Button>
-      )}
-    </div>
+    </section>
   );
 }

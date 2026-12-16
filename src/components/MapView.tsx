@@ -157,12 +157,15 @@ export function MapView() {
                 {ways && !hidden.has("vias") && (
                   <WayFilterList ways={ways.features} filters={filters} onChange={setFilters} />
                 )}
-                {ways && (
-                  <p className="text-xs text-muted-foreground">
-                    Dados de {ways.meta.dataYear}. {ways.meta.source}
-                  </p>
-                )}
-                <AboutDialog meta={ways?.meta} />
+                {/* No desktop o rodapé fica preso na base mesmo quando o painel rola. */}
+                <footer className="mt-auto flex shrink-0 flex-col gap-1 border-t bg-background pt-3 md:sticky md:-bottom-4 md:-mb-4 md:pb-3">
+                  {ways && (
+                    <p className="text-xs text-muted-foreground">
+                      Dados de {ways.meta.dataYear}. {ways.meta.source}
+                    </p>
+                  )}
+                  <AboutDialog meta={ways?.meta} />
+                </footer>
               </>
             )}
           </>
