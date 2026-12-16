@@ -16,6 +16,6 @@ describe("AboutDialog", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog.textContent).toContain("Projeto independente");
     expect(dialog.textContent).toContain("Fonte: teste. Dados de 2026, baixados em 13/12/2026.");
-    expect(screen.getByRole("link", { name: /OpenStreetMap/ })).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: "OpenStreetMap" })).toHaveLength(2);
   });
 });

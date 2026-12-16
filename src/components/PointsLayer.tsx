@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { GeoJSONSource, MapMouseEvent } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, MapMouseEvent } from "maplibre-gl";
 import type { FeatureCollection, Point } from "geojson";
 import { useMap } from "@/components/ui/map";
 import { featureNear } from "@/lib/mapHit";
@@ -29,6 +29,10 @@ export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Pr
     const [point, cluster] = pointLayerIds(kind);
     const selected = `${kind}-selected`;
     const label = `${kind}-label`;
+
+    // Paraciclo do OpenStreetMap é "vazado", para não passar por dado oficial.
+    const solid = <T extends string>(official: T, osm: string): T | ExpressionSpecification =>
+      kind === "paraciclos" ? ["case", ["has", "osm"], osm, official] : official;
 
     map.addSource(kind, {
       type: "geojson",
@@ -62,10 +66,10 @@ export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Pr
       source: kind,
       filter: ["!", ["has", "point_count"]],
       paint: {
-        "circle-color": color,
+        "circle-color": solid(color, "#ffffff"),
         "circle-radius": 9,
         "circle-stroke-width": 2,
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": solid("#ffffff", color),
       },
     });
     map.addLayer({
@@ -85,7 +89,7 @@ export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Pr
         "text-allow-overlap": true,
         "text-ignore-placement": true,
       },
-      paint: { "text-color": "#ffffff" },
+      paint: { "text-color": solid("#ffffff", color) },
     });
 
     const handleClick = ({ point: at }: MapMouseEvent) => {

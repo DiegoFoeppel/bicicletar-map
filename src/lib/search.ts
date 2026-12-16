@@ -1,5 +1,5 @@
 import type { LayerName } from "@/components/LayerToggles";
-import type { ParkingFeature, StationFeature, WayFeature } from "@/data/types";
+import type { ParkingFeature, ShopFeature, StationFeature, WayFeature } from "@/data/types";
 
 export type SearchItem = {
   id: string;
@@ -25,16 +25,23 @@ export function buildIndex(
   ways: WayFeature[],
   stations: StationFeature[],
   parking: ParkingFeature[],
+  shops: ShopFeature[] = [],
 ): SearchItem[] {
   return [
     ...stations.map(({ properties: p }) =>
       item(p.id, "estacoes", p.name, p.district ?? "", p.district ?? ""),
     ),
+    ...shops.map(({ properties: p }) =>
+      item(p.id, "lojas", p.name, p.district ?? p.address ?? "", p.district ?? ""),
+    ),
     // uma avenida tem vários trechos: o subtítulo é o que os distingue
     ...ways.map(({ properties: p }) =>
       item(p.id, "vias", p.name, p.stretch ?? p.districts.join(", "), p.districts.join(" ")),
     ),
-    ...parking.map(({ properties: p }) => item(p.id, "paraciclos", p.name, "", "")),
+    // sem nome, um paraciclo não ajuda a buscar
+    ...parking
+      .filter(({ properties: p }) => p.name !== "Paraciclo sem nome")
+      .map(({ properties: p }) => item(p.id, "paraciclos", p.name, "", "")),
   ];
 }
 

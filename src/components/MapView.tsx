@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AboutDialog } from "@/components/AboutDialog";
 import { AppPanel } from "@/components/AppPanel";
 import { LayerToggles, type LayerName } from "@/components/LayerToggles";
-import { ParkingDetails, StationDetails } from "@/components/PointDetails";
+import { ParkingDetails, ShopDetails, StationDetails } from "@/components/PointDetails";
 import { PointsLayer } from "@/components/PointsLayer";
 import { SearchResults } from "@/components/SearchResults";
 import { SelectionCamera, type Target } from "@/components/SelectionCamera";
@@ -15,7 +15,7 @@ import { WayFilterList } from "@/components/WayFilterList";
 import { WaysLayer } from "@/components/WaysLayer";
 import { FORTALEZA } from "@/data/city";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useParking, useStations, useWays } from "@/hooks/useDatasets";
+import { useOsmParking, useParking, useShops, useStations, useWays } from "@/hooks/useDatasets";
 import { isVisible, NO_FILTERS, toggle } from "@/lib/filters";
 import { wayBounds } from "@/lib/format";
 import { pointLayerIds } from "@/lib/points";
@@ -33,7 +33,16 @@ export function MapView() {
   const parkingQuery = useParking();
   const ways = waysQuery.data;
   const stations = stationsQuery.data;
-  const parking = parkingQuery.data;
+  const official = parkingQuery.data;
+  const shopsQuery = useShops();
+  const osmQuery = useOsmParking();
+  const shops = shopsQuery.data;
+  const osm = osmQuery.data;
+  // Oficiais e do OSM formam uma camada só; cada item guarda de onde veio.
+  const parking = useMemo(
+    () => official && { ...official, features: [...official.features, ...(osm?.features ?? [])] },
+    [official, osm],
+  );
 
   const visibleWays = useMemo(
     () =>
@@ -46,8 +55,8 @@ export function MapView() {
 
   const [query, setQuery] = useState("");
   const index = useMemo(
-    () => buildIndex(ways?.features ?? [], stations?.features ?? [], parking?.features ?? []),
-    [ways, stations, parking],
+    () => buildIndex(ways?.features ?? [], stations?.features ?? [], parking?.features ?? [], shops?.features ?? []),
+    [ways, stations, parking, shops],
   );
   const searching = query.trim() !== "";
 
@@ -59,7 +68,8 @@ export function MapView() {
 
   let target: Target | null = null;
   if (way) target = { id: way.properties.id, bounds: wayBounds(way) };
-  const point = station ?? rack;
+  const shop = hidden.has("lojas") ? undefined : shops?.features.find(isSelected);
+  const point = station ?? shop ?? rack;
   if (point) {
     const [lon, lat] = point.geometry.coordinates;
     target = { id: point.properties.id, bounds: [[lon, lat], [lon, lat]] };
@@ -80,7 +90,7 @@ export function MapView() {
     show(item.layer, item.id);
   };
 
-  const failed = [waysQuery, stationsQuery, parkingQuery].filter((q) => q.error);
+  const failed = [waysQuery, stationsQuery, parkingQuery, shopsQuery, osmQuery].filter((q) => q.error);
 
   const details = way ? (
     <WayDetails way={way} meta={ways!.meta} onBack={back} />
@@ -92,8 +102,14 @@ export function MapView() {
       onSelect={(id) => show("paraciclos", id)}
       onBack={back}
     />
+  ) : shop ? (
+    <ShopDetails shop={shop} meta={shops!.meta} onBack={back} />
   ) : rack ? (
-    <ParkingDetails parking={rack} meta={parking!.meta} onBack={back} />
+    <ParkingDetails
+      parking={rack}
+      meta={rack.properties.osm ? osm!.meta : parking!.meta}
+      onBack={back}
+    />
   ) : null;
 
   return (
@@ -106,6 +122,15 @@ export function MapView() {
           <PointsLayer
             kind="paraciclos"
             data={parking}
+            selectedId={selectedId}
+            onSelect={select}
+            above={[...pointLayerIds("estacoes"), ...pointLayerIds("lojas")]}
+          />
+        )}
+        {shops && !hidden.has("lojas") && (
+          <PointsLayer
+            kind="lojas"
+            data={shops}
             selectedId={selectedId}
             onSelect={select}
             above={pointLayerIds("estacoes")}
@@ -161,7 +186,8 @@ export function MapView() {
                 <footer className="mt-auto flex shrink-0 flex-col gap-1 border-t bg-background pt-3 md:sticky md:-bottom-4 md:-mb-4 md:pb-3">
                   {ways && (
                     <p className="text-xs text-muted-foreground">
-                      Dados de {ways.meta.dataYear}. {ways.meta.source}
+                      Dados de {ways.meta.dataYear}. {ways.meta.source} Lojas e parte dos paraciclos: ©
+                      OpenStreetMap (ODbL).
                     </p>
                   )}
                   <AboutDialog meta={ways?.meta} />

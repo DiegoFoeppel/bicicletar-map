@@ -4,6 +4,7 @@ import type { SearchItem } from "@/lib/search";
 const GROUPS: [LayerName, string][] = [
   ["estacoes", "Estações"],
   ["vias", "Vias"],
+  ["lojas", "Lojas e oficinas"],
   ["paraciclos", "Paraciclos"],
 ];
 

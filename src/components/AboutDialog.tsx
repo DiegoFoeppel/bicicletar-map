@@ -68,6 +68,11 @@ export function AboutDialog({ meta }: { meta?: DatasetMeta }) {
                 </li>
               )}
               <li>
+                Lojas e parte dos paraciclos: © colaboradores do{" "}
+                <Link href="https://www.openstreetmap.org/copyright">OpenStreetMap</Link>, licença
+                ODbL. São dados de voluntários, sem conferência deste projeto.
+              </li>
+              <li>
                 Mapa base: <Link href="https://openfreemap.org">OpenFreeMap</Link> © OpenMapTiles,
                 dados do{" "}
                 <Link href="https://www.openstreetmap.org/copyright">OpenStreetMap</Link>.

@@ -1,5 +1,5 @@
 import type { Feature } from "geojson";
-import type { Dataset, ParkingFeature, StationFeature, WayFeature } from "./types";
+import type { Dataset, ParkingFeature, ShopFeature, StationFeature, WayFeature } from "./types";
 
 export async function loadDataset<F extends Feature>(file: string): Promise<Dataset<F>> {
   const url = `${import.meta.env.BASE_URL}data/${file}.json`;
@@ -15,3 +15,5 @@ export async function loadDataset<F extends Feature>(file: string): Promise<Data
 export const loadWays = () => loadDataset<WayFeature>("vias");
 export const loadStations = () => loadDataset<StationFeature>("estacoes");
 export const loadParking = () => loadDataset<ParkingFeature>("paraciclos");
+export const loadShops = () => loadDataset<ShopFeature>("lojas");
+export const loadOsmParking = () => loadDataset<ParkingFeature>("paraciclos-osm");

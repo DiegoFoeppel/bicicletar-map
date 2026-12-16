@@ -77,7 +77,7 @@ export function WaysLayer({ data, selectedId, onSelect }: Props) {
       paint: { "line-width": 14, "line-opacity": 0 },
     });
 
-    const points = [...pointLayerIds("estacoes"), ...pointLayerIds("paraciclos")];
+    const points = (["estacoes", "lojas", "paraciclos"] as const).flatMap(pointLayerIds);
     const featureAt = ({ point }: MapMouseEvent) => featureNear(map, point, [HIT]);
     const handleClick = (event: MapMouseEvent) => {
       // Toque em marcador é tratado pela camada de pontos.

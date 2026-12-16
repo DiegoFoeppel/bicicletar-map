@@ -20,7 +20,7 @@ vi.mock("@/components/WaysLayer", () => ({
 }));
 vi.mock("@/components/PointsLayer", () => ({
   PointsLayer: ({ kind, onSelect }: { kind: string; onSelect: (id: string) => void }) => (
-    <button onClick={() => onSelect(kind === "estacoes" ? "estacao-1" : "paraciclo-1")}>
+    <button onClick={() => onSelect({ estacoes: "estacao-1", lojas: "loja-1" }[kind] ?? "paraciclo-1")}>
       marcador de {kind}
     </button>
   ),
@@ -32,10 +32,20 @@ const pointSet = (properties: object) => ({
   features: [{ type: "Feature", geometry: { type: "Point", coordinates: [-38.5, -3.73] }, properties }],
 });
 
+const osm = { url: "https://www.openstreetmap.org/node/9", editedOn: "2026-03-04" };
+
 const respondByFile = (url: string) => {
   if (url.endsWith("estacoes.json")) {
     const station = { id: "estacao-1", name: "Praça Beta", district: "Aldeota", region: "SR 2", docks: 12, openedOn: null, sponsor: null };
     return new Response(JSON.stringify(pointSet(station)));
+  }
+  if (url.endsWith("lojas.json")) {
+    const shop = { id: "loja-1", name: "Bike Delta", address: "Rua A, 10", district: "Centro", phone: null, website: null, hours: null, repairs: true, osm };
+    return new Response(JSON.stringify(pointSet(shop)));
+  }
+  if (url.endsWith("paraciclos-osm.json")) {
+    const rack = { id: "osm-node-9", name: "Paraciclo Ômega", type: "paraciclo", racks: null, lockerSpots: null, hours: null, spots: 8, customersOnly: true, osm };
+    return new Response(JSON.stringify(pointSet(rack)));
   }
   if (url.endsWith("paraciclos.json")) {
     const rack = { id: "paraciclo-1", name: "Mercado Gama", type: "paraciclo", racks: 3, lockerSpots: null, hours: null };
@@ -127,6 +137,20 @@ describe("MapView", () => {
 
     expect(screen.getByRole("heading", { name: "Praça Beta" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "marcador de estacoes" })).toBeTruthy();
+  });
+
+  it("mostra a origem dos dados do OpenStreetMap em lojas e paraciclos", async () => {
+    renderView(respondByFile);
+
+    fireEvent.click(await screen.findByRole("button", { name: "marcador de lojas" }));
+    expect(screen.getByRole("heading", { name: "Bike Delta" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Ver ou corrigir" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "omega" } });
+    fireEvent.click(screen.getByRole("button", { name: /Paraciclo Ômega/ }));
+    expect(screen.getByText("Só para clientes")).toBeTruthy();
+    expect(screen.getByText(/voluntários do OpenStreetMap/)).toBeTruthy();
   });
 
   it("liga e desliga camadas", async () => {
