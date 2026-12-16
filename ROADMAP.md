@@ -74,7 +74,13 @@ informação e 40 compartilhadas.
 
 ## Depois da v1
 
-### Fase 5: No caminho
+### Extra da v1: OpenStreetMap
+
+- [x] Lojas e oficinas de bicicleta
+- [x] Paraciclos que faltam na fonte oficial, sem repetir os dela
+- [ ] Conferir na rua uma amostra dos dados do OSM
+
+## Fase 5: No caminho
 
 - [ ] "Perto de mim": estação, paraciclo e via mais próximos
 - [ ] PWA instalável, com os dados disponíveis offline

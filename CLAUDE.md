@@ -8,7 +8,8 @@ Orientações para o Claude Code neste repositório.
 prefeitura e deixa clicar em cada via, estação e paraciclo, o que o mapa oficial não faz bem.
 
 - **Escopo:** só Fortaleza.
-- **v1:** mapa das vias (ciclovias, ciclofaixas, ciclorrotas), estações Bicicletar e paraciclos.
+- **v1:** mapa das vias (ciclovias, ciclofaixas, ciclorrotas), estações Bicicletar e paraciclos, mais
+  lojas de bicicleta e paraciclos extras do OpenStreetMap.
 - **Fora da v1:** "perto de mim", PWA offline, rotas.
 
 As fases e o que falta fazer estão em [`ROADMAP.md`](ROADMAP.md).
@@ -33,12 +34,14 @@ Sem backend, sem Next.js e sem Mapbox. Se algo passar a exigir servidor, avise a
 - `npm run data:fetch`: baixa, limpa, valida e grava os dados em `public/data/` (Node 22.18+). Falha
   se uma camada vier vazia, sem os campos esperados ou com menos de 90% do total anterior
   (`-- --force` ignora só a comparação de total)
+- `npm run data:fetch-osm`: gera `lojas.json` e `paraciclos-osm.json` a partir do Overpass. Rode
+  depois do `data:fetch`, que é usado para não repetir paraciclos
 
 ## Estrutura
 
 ```
-scripts/          fetch-data.ts; lib/ tem a normalização, a classificação e a validação
-public/data/      vias.json, estacoes.json e paraciclos.json (GeoJSON gerado, versionado)
+scripts/          fetch-data.ts e fetch-osm.ts; lib/ tem a normalização, a classificação e a validação
+public/data/      vias.json, estacoes.json e paraciclos.json, lojas.json, paraciclos-osm.json (gerados)
 src/components/   telas e componentes (ui/ é gerado por shadcn e mapcn)
 src/data/         cidade, types.ts (formato dos JSON) e load.ts (carga)
 src/hooks/        useDatasets, use-mobile
@@ -74,13 +77,23 @@ Regras:
 - O navegador só lê `public/data/`, nunca a API da prefeitura.
 - Não edite `public/data/` à mão. Corrija o script e gere de novo.
 
+### OpenStreetMap
+
+- Licença ODbL: crédito visível, e os dados ficam em arquivos separados dos oficiais.
+- É dado de voluntários: a ficha avisa, mostra a data da última edição e leva à página do item.
+  Paraciclo do OSM aparece como "P" branco.
+- Paraciclo do OSM a até 50 m de um oficial é descartado, assim como os privados e os repetidos
+  (`scripts/lib/osm.ts`).
+- Qualquer pessoa edita o OSM: só vira link o que for endereço http(s).
+- Estações do OSM não são usadas; as da prefeitura são mais completas.
+
 ## Mapa
 
 - As vias são desenhadas por `WaysLayer`: o `MapGeoJSON` do mapcn só responde a clique em áreas.
 - Desenhe acima das ruas do mapa base usando `labelLayerId`; o primeiro rótulo do estilo escuro fica
   abaixo das ruas.
 - Cores e traços das classes ficam só em `src/lib/ways.ts`; dos marcadores, em `src/lib/points.ts`.
-- Num mesmo toque vale a prioridade estação > paraciclo > via.
+- Num mesmo toque vale a prioridade estação > loja > paraciclo > via.
 - O worker do MapLibre é servido pelo app, numa alteração manual em `src/components/ui/map.tsx`.
   O original o baixa de unpkg.com, e o primeiro desenho chegou a levar 30 s.
 

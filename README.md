@@ -4,7 +4,8 @@ Mapa interativo das vias cicláveis, estações de bicicleta compartilhada e par
 Projeto independente, **sem vínculo** com a Prefeitura nem com o sistema Bicicletar.
 
 - Ciclovias, ciclofaixas e ciclorrotas coloridas pelo nível de proteção, com filtros
-- Detalhes ao clicar em uma via, estação ou paraciclo
+- Detalhes ao clicar em uma via, estação, paraciclo ou loja
+- Lojas e oficinas de bicicleta, do OpenStreetMap
 - Busca por nome ou bairro
 - Tema claro/escuro; painel inferior no celular e lateral no desktop
 
@@ -42,6 +43,8 @@ só define o cache de `/data/*`.
 - Fonte: Prefeitura Municipal de Fortaleza - Fortaleza em Mapas (Ipplan Fortaleza). Acesso via API
   de Dados Abertos. A classificação de proteção das vias é deste projeto
   ([`scripts/lib/ways.ts`](scripts/lib/ways.ts)).
+- Lojas e parte dos paraciclos: © colaboradores do OpenStreetMap, licença
+  [ODbL](https://opendatacommons.org/licenses/odbl/). Atualize com `npm run data:fetch-osm`.
 - Mapa base: © OpenStreetMap contributors, via OpenFreeMap e OpenMapTiles.
 
 ## Licença
