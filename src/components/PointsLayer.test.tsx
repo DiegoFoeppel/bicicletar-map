@@ -1,8 +1,8 @@
-import { render } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PointsLayer } from "./PointsLayer";
 
-const handlers: ((event: unknown) => void)[] = [];
+const handlers: Record<string, ((event: unknown) => void)[]> = {};
 const layers = new Set<string>();
 const hits: Record<string, unknown> = {};
 const easeTo = vi.fn();
@@ -14,17 +14,23 @@ const fakeMap = {
   getLayer: (id: string) => layers.has(id),
   removeLayer: (id: string) => layers.delete(id),
   setFilter: vi.fn(),
+  hasImage: () => true,
+  getZoom: () => 12,
   queryRenderedFeatures: (_: unknown, { layers: ids }: { layers: string[] }) =>
     ids.flatMap((id) => (hits[id] ? [hits[id]] : [])),
-  on: (_: string, handler: (event: unknown) => void) => handlers.push(handler),
+  on: (type: string, handler: (event: unknown) => void) => (handlers[type] ??= []).push(handler),
   off: vi.fn(),
   easeTo,
 };
 
-vi.mock("@/components/ui/map", () => ({ useMap: () => ({ map: fakeMap, isLoaded: true }) }));
+vi.mock("@/components/ui/map", () => ({
+  useMap: () => ({ map: fakeMap, isLoaded: true }),
+  MapPopup: ({ children }: { children: React.ReactNode }) => <div role="tooltip">{children}</div>,
+}));
 
 const data = { type: "FeatureCollection" as const, features: [] };
-const click = () => handlers.at(-1)?.({ point: { x: 1, y: 1 } });
+const fire = (type: string) => handlers[type]?.at(-1)?.({ point: { x: 1, y: 1 } });
+const click = () => fire("click");
 
 describe("PointsLayer", () => {
   beforeEach(() => {
@@ -55,6 +61,27 @@ describe("PointsLayer", () => {
 
     view.unmount();
     expect([...layers]).toEqual(["estacoes-point"]);
+  });
+
+  it("mostra o nome ao passar o mouse, só onde há mouse", () => {
+    const hover = (matches: boolean) => vi.stubGlobal("matchMedia", () => ({ matches }));
+    render(<PointsLayer kind="lojas" data={data} selectedId={null} onSelect={vi.fn()} />);
+    hits["lojas-point"] = {
+      properties: { id: "loja-1", name: "Bike Delta" },
+      geometry: { type: "Point", coordinates: [-38.5, -3.7] },
+    };
+
+    hover(false);
+    act(() => fire("mousemove"));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+
+    hover(true);
+    act(() => fire("mousemove"));
+    expect(screen.getByRole("tooltip").textContent).toBe("Bike Delta");
+
+    act(() => fire("mouseout"));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it("aproxima o mapa ao clicar num grupo", async () => {

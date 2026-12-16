@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ExpressionSpecification, GeoJSONSource, MapMouseEvent } from "maplibre-gl";
 import type { FeatureCollection, Point } from "geojson";
-import { useMap } from "@/components/ui/map";
+import { MapPopup, useMap } from "@/components/ui/map";
 import { featureNear } from "@/lib/mapHit";
-import { POINT_STYLES, pointLayerIds, type PointKind } from "@/lib/points";
+import { addIcon, MARKER_COLORS } from "@/lib/markerIcons";
+import { pointLayerIds, type PointKind } from "@/lib/points";
 
 type Props = {
   kind: PointKind;
@@ -14,10 +15,16 @@ type Props = {
   above?: string[];
 };
 
+/** A partir deste zoom estações e lojas mostram o nome no próprio mapa. */
+const NAME_ZOOM = 15;
+
+type Hover = { id: string; name: string; longitude: number; latitude: number };
+
 /** Marcadores agrupados; clicar num grupo aproxima o mapa. */
 export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Props) {
-  const { map, isLoaded } = useMap();
+  const { map, isLoaded, resolvedTheme } = useMap();
   const latest = useRef({ data, selectedId, onSelect, above });
+  const [hover, setHover] = useState<Hover | null>(null);
 
   useEffect(() => {
     latest.current = { data, selectedId, onSelect, above };
@@ -25,14 +32,19 @@ export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Pr
 
   useEffect(() => {
     if (!map || !isLoaded) return;
-    const { color, letter } = POINT_STYLES[kind];
+    const theme = resolvedTheme === "light" ? "light" : "dark";
     const [point, cluster] = pointLayerIds(kind);
     const selected = `${kind}-selected`;
-    const label = `${kind}-label`;
-
-    // Paraciclo do OpenStreetMap é "vazado", para não passar por dado oficial.
-    const solid = <T extends string>(official: T, osm: string): T | ExpressionSpecification =>
-      kind === "paraciclos" ? ["case", ["has", "osm"], osm, official] : official;
+    const name = `${kind}-name`;
+    const { ink, fill } = MARKER_COLORS[theme];
+    const single = addIcon(map, kind, "um", theme);
+    const group = addIcon(map, kind, "grupo", theme);
+    // Paraciclo do OpenStreetMap tem borda tracejada, para não passar por dado oficial.
+    const image: ExpressionSpecification | string =
+      kind === "paraciclos"
+        ? ["case", ["has", "osm"], addIcon(map, kind, "osm", theme), single]
+        : single;
+    const overlap = { "icon-allow-overlap": true, "icon-ignore-placement": true };
 
     map.addSource(kind, {
       type: "geojson",
@@ -46,51 +58,65 @@ export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Pr
       type: "circle",
       source: kind,
       filter: ["==", ["get", "id"], latest.current.selectedId ?? ""],
-      paint: { "circle-radius": 16, "circle-color": color, "circle-opacity": 0.4 },
+      paint: { "circle-radius": 18, "circle-color": ink, "circle-opacity": 0.3 },
     });
     map.addLayer({
       id: cluster,
-      type: "circle",
+      type: "symbol",
       source: kind,
       filter: ["has", "point_count"],
-      paint: {
-        "circle-color": color,
-        "circle-radius": ["step", ["get", "point_count"], 14, 10, 17, 30, 21],
-        "circle-stroke-width": 2,
-        "circle-stroke-color": "#ffffff",
-      },
+      layout: { "icon-image": group, ...overlap },
     });
     map.addLayer({
       id: point,
-      type: "circle",
-      source: kind,
-      filter: ["!", ["has", "point_count"]],
-      paint: {
-        "circle-color": solid(color, "#ffffff"),
-        "circle-radius": 9,
-        "circle-stroke-width": 2,
-        "circle-stroke-color": solid("#ffffff", color),
-      },
-    });
-    map.addLayer({
-      id: label,
       type: "symbol",
       source: kind,
-      layout: {
-        // Grupo mostra "B 12"; marcador sozinho, só a letra.
-        "text-field": [
-          "case",
-          ["has", "point_count"],
-          ["concat", letter, " ", ["to-string", ["get", "point_count"]]],
-          letter,
-        ],
-        "text-font": ["Noto Sans Regular"],
-        "text-size": 11,
-        "text-allow-overlap": true,
-        "text-ignore-placement": true,
-      },
-      paint: { "text-color": solid("#ffffff", color) },
+      filter: ["!", ["has", "point_count"]],
+      layout: { "icon-image": image, ...overlap },
     });
+
+    // Paraciclos são muitos e quase todos sem nome: ficam só com o marcador.
+    if (kind !== "paraciclos") {
+      map.addLayer({
+        id: name,
+        type: "symbol",
+        source: kind,
+        minzoom: NAME_ZOOM,
+        filter: ["!", ["has", "point_count"]],
+        layout: {
+          "text-field": ["get", "name"],
+          "text-font": ["Noto Sans Regular"],
+          "text-size": 11,
+          "text-anchor": "top",
+          "text-offset": [0, 1.3],
+          "text-max-width": 9,
+        },
+        paint: { "text-color": ink, "text-halo-color": fill, "text-halo-width": 1.2 },
+      });
+    }
+
+    // Só onde há mouse; no toque o nome aparece na ficha.
+    const handleMove = ({ point: at }: MapMouseEvent) => {
+      if (!window.matchMedia("(hover: hover)").matches) return;
+      // Com o nome já escrito sob o marcador, o balão só repetiria.
+      if (kind !== "paraciclos" && map.getZoom() >= NAME_ZOOM) {
+        setHover(null);
+        return;
+      }
+      const feature = featureNear(map, at, latest.current.above)
+        ? undefined
+        : featureNear(map, at, [point]);
+      if (!feature) {
+        setHover(null);
+        return;
+      }
+      const [longitude, latitude] = (feature.geometry as Point).coordinates;
+      const { id, name } = feature.properties as { id: string; name: string };
+      setHover((current) => (current?.id === id ? current : { id, name, longitude, latitude }));
+    };
+    const handleOut = () => setHover(null);
+    map.on("mousemove", handleMove);
+    map.on("mouseout", handleOut);
 
     const handleClick = ({ point: at }: MapMouseEvent) => {
       if (featureNear(map, at, latest.current.above)) return;
@@ -110,8 +136,11 @@ export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Pr
 
     return () => {
       map.off("click", handleClick);
+      map.off("mousemove", handleMove);
+      map.off("mouseout", handleOut);
+      setHover(null);
       try {
-        for (const id of [label, point, cluster, selected]) {
+        for (const id of [name, point, cluster, selected]) {
           if (map.getLayer(id)) map.removeLayer(id);
         }
         if (map.getSource(kind)) map.removeSource(kind);
@@ -119,7 +148,7 @@ export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Pr
         // o estilo do mapa pode estar sendo trocado
       }
     };
-  }, [map, isLoaded, kind]);
+  }, [map, isLoaded, kind, resolvedTheme]);
 
   useEffect(() => {
     if (!map || !isLoaded) return;
@@ -132,5 +161,17 @@ export function PointsLayer({ kind, data, selectedId, onSelect, above = [] }: Pr
     map.setFilter(id, ["==", ["get", "id"], selectedId ?? ""]);
   }, [map, isLoaded, kind, selectedId]);
 
-  return null;
+  if (!hover) return null;
+  return (
+    <MapPopup
+      key={hover.id}
+      longitude={hover.longitude}
+      latitude={hover.latitude}
+      offset={14}
+      closeOnClick={false}
+      className="pointer-events-none px-2 py-1 text-xs font-medium"
+    >
+      {hover.name}
+    </MapPopup>
+  );
 }

@@ -8,7 +8,7 @@ import type {
   StationFeature,
 } from "@/data/types";
 import { formatDate } from "@/lib/format";
-import { nearby, POINT_STYLES } from "@/lib/points";
+import { nearby } from "@/lib/points";
 
 const parkingType = { paraciclo: "Paraciclo", bicicletario: "Bicicletário" };
 
@@ -43,7 +43,7 @@ export function ShopDetails({ shop, meta, onBack }: ShopProps) {
       <PanelHeader
         title={p.name}
         subtitle="Loja de bicicleta"
-        color={POINT_STYLES.lojas.color}
+        color="#71717a"
         onBack={onBack}
       />
       <DetailList
@@ -87,7 +87,7 @@ export function StationDetails({ station, parking, meta, onSelect, onBack }: Sta
       <PanelHeader
         title={p.name}
         subtitle={p.mini ? "Mini estação Bicicletar" : "Estação Bicicletar"}
-        color={POINT_STYLES.estacoes.color}
+        color="#71717a"
         onBack={onBack}
       />
       <DetailList
@@ -136,7 +136,7 @@ export function ParkingDetails({ parking, meta, onBack }: ParkingProps) {
       <PanelHeader
         title={p.name}
         subtitle={parkingType[p.type]}
-        color={POINT_STYLES.paraciclos.color}
+        color="#71717a"
         onBack={onBack}
       />
       <DetailList
