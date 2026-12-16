@@ -1,7 +1,7 @@
 import { DetailList } from "@/components/DetailList";
 import { LineSample } from "@/components/LineSample";
 import { PanelHeader } from "@/components/PanelHeader";
-import type { DatasetMeta, WayFeature } from "@/data/types";
+import type { WayFeature } from "@/data/types";
 import {
   DIRECTION_LABELS,
   formatDate,
@@ -13,11 +13,10 @@ import { KIND_LABELS, PROTECTION_STYLES } from "@/lib/ways";
 
 type Props = {
   way: WayFeature;
-  meta: DatasetMeta;
   onBack: () => void;
 };
 
-export function WayDetails({ way, meta, onBack }: Props) {
+export function WayDetails({ way, onBack }: Props) {
   const p = way.properties;
   const style = PROTECTION_STYLES[p.protection];
 
@@ -30,6 +29,7 @@ export function WayDetails({ way, meta, onBack }: Props) {
     ["Extensão do trecho", p.lengthKm === null ? null : formatKm(p.lengthKm)],
     ["Implantação", p.openedOn && formatDate(p.openedOn)],
     ["Bairros", p.districts.join(", ") || null],
+    ["Referência do trecho", p.refYear === null ? null : String(p.refYear)],
   ];
 
   return (
@@ -46,10 +46,6 @@ export function WayDetails({ way, meta, onBack }: Props) {
 
       <DetailList rows={rows} />
 
-      <p className="text-xs text-muted-foreground">
-        Dados de {meta.dataYear}
-        {p.refYear && ` (trecho com referência de ${p.refYear})`}. {meta.source}
-      </p>
     </article>
   );
 }

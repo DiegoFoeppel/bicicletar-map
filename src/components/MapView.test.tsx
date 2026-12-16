@@ -121,6 +121,9 @@ describe("MapView", () => {
     fireEvent.click(await screen.findByRole("button", { name: "marcador de estacoes" }));
     expect(screen.getByRole("heading", { name: "Praça Beta" })).toBeTruthy();
     expect(screen.getByText("Vagas cadastradas")).toBeTruthy();
+    // o mesmo rodapé vale para todas as telas
+    expect(screen.getByRole("contentinfo").textContent).toContain("Fonte: teste");
+    expect(screen.getByRole("button", { name: "Sobre e fontes" })).toBeTruthy();
 
     fireEvent.click(await screen.findByRole("button", { name: /Mercado Gama/ }));
     expect(screen.getByRole("heading", { name: "Mercado Gama" })).toBeTruthy();
@@ -147,6 +150,7 @@ describe("MapView", () => {
     fireEvent.click(await screen.findByRole("button", { name: "marcador de lojas" }));
     expect(screen.getByRole("heading", { name: "Bike Delta" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Ver ou corrigir" })).toBeTruthy();
+    expect(screen.getByRole("contentinfo").textContent).toContain("© colaboradores do OpenStreetMap");
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
 
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "omega" } });

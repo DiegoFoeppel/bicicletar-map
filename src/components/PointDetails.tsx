@@ -1,8 +1,6 @@
 import { DetailList } from "@/components/DetailList";
 import { PanelHeader } from "@/components/PanelHeader";
 import type {
-  DatasetMeta,
-  OsmRef,
   ParkingFeature,
   ShopFeature,
   StationFeature,
@@ -12,31 +10,9 @@ import { nearby } from "@/lib/points";
 
 const parkingType = { paraciclo: "Paraciclo", bicicletario: "Bicicletário" };
 
-const Source = ({ meta }: { meta: DatasetMeta }) => (
-  <p className="text-xs text-muted-foreground">
-    Dados de {meta.dataYear}. {meta.source}
-  </p>
-);
+type ShopProps = { shop: ShopFeature; onBack: () => void };
 
-/** Dado colaborativo: diz de onde vem, a idade e onde corrigir. */
-const OsmNotice = ({ osm, meta }: { osm: OsmRef; meta: DatasetMeta }) => (
-  <>
-    <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
-      Informação de voluntários do OpenStreetMap, não da Prefeitura, e pode estar errada. Editada
-      pela última vez em {formatDate(osm.editedOn)}.{" "}
-      <a href={osm.url} target="_blank" rel="noopener noreferrer" className="underline">
-        Ver ou corrigir
-      </a>
-    </p>
-    <p className="text-xs text-muted-foreground">
-      {meta.source} Baixados em {formatDate(meta.downloadedAt)}.
-    </p>
-  </>
-);
-
-type ShopProps = { shop: ShopFeature; meta: DatasetMeta; onBack: () => void };
-
-export function ShopDetails({ shop, meta, onBack }: ShopProps) {
+export function ShopDetails({ shop, onBack }: ShopProps) {
   const p = shop.properties;
   return (
     <article className="flex flex-col gap-3">
@@ -65,7 +41,6 @@ export function ShopDetails({ shop, meta, onBack }: ShopProps) {
           Site da loja
         </a>
       )}
-      <OsmNotice osm={p.osm} meta={meta} />
     </article>
   );
 }
@@ -73,12 +48,11 @@ export function ShopDetails({ shop, meta, onBack }: ShopProps) {
 type StationProps = {
   station: StationFeature;
   parking: ParkingFeature[];
-  meta: DatasetMeta;
   onSelect: (id: string) => void;
   onBack: () => void;
 };
 
-export function StationDetails({ station, parking, meta, onSelect, onBack }: StationProps) {
+export function StationDetails({ station, parking, onSelect, onBack }: StationProps) {
   const p = station.properties;
   const close = nearby(station.geometry.coordinates, parking);
 
@@ -122,14 +96,13 @@ export function StationDetails({ station, parking, meta, onSelect, onBack }: Sta
           ))}
         </section>
       )}
-      <Source meta={meta} />
     </article>
   );
 }
 
-type ParkingProps = { parking: ParkingFeature; meta: DatasetMeta; onBack: () => void };
+type ParkingProps = { parking: ParkingFeature; onBack: () => void };
 
-export function ParkingDetails({ parking, meta, onBack }: ParkingProps) {
+export function ParkingDetails({ parking, onBack }: ParkingProps) {
   const p = parking.properties;
   return (
     <article className="flex flex-col gap-3">
@@ -148,7 +121,6 @@ export function ParkingDetails({ parking, meta, onBack }: ParkingProps) {
           ["Funcionamento", p.hours],
         ]}
       />
-      {p.osm ? <OsmNotice osm={p.osm} meta={meta} /> : <Source meta={meta} />}
     </article>
   );
 }

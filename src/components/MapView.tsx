@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { AboutDialog } from "@/components/AboutDialog";
 import { AppPanel } from "@/components/AppPanel";
+import { OsmCredit, PanelFooter } from "@/components/PanelFooter";
 import { LayerToggles, type LayerName } from "@/components/LayerToggles";
 import { ParkingDetails, ShopDetails, StationDetails } from "@/components/PointDetails";
 import { PointsLayer } from "@/components/PointsLayer";
@@ -94,24 +94,33 @@ export function MapView() {
   const failed = [waysQuery, stationsQuery, parkingQuery, shopsQuery, osmQuery].filter((q) => q.error);
 
   const details = way ? (
-    <WayDetails way={way} meta={ways!.meta} onBack={back} />
+    <WayDetails way={way} onBack={back} />
   ) : station ? (
     <StationDetails
       station={station}
       parking={parking?.features ?? []}
-      meta={stations!.meta}
       onSelect={(id) => show("paraciclos", id)}
       onBack={back}
     />
   ) : shop ? (
-    <ShopDetails shop={shop} meta={shops!.meta} onBack={back} />
+    <ShopDetails shop={shop} onBack={back} />
   ) : rack ? (
-    <ParkingDetails
-      parking={rack}
-      meta={rack.properties.osm ? osm!.meta : parking!.meta}
-      onBack={back}
-    />
+    <ParkingDetails parking={rack} onBack={back} />
   ) : null;
+
+  // O crédito do rodapé acompanha a origem do que está na tela.
+  const osmItem = shop?.properties.osm ?? rack?.properties.osm;
+  const meta = way ? ways?.meta : station ? stations?.meta : rack ? parking?.meta : ways?.meta;
+  const credit = osmItem ? (
+    <OsmCredit osm={osmItem} />
+  ) : (
+    meta && (
+      <>
+        Dados de {meta.dataYear}. {meta.source}
+        {!details && " Lojas e parte dos paraciclos: © OpenStreetMap (ODbL)."}
+      </>
+    )
+  );
 
   return (
     <main className="relative h-dvh w-full overflow-hidden">
@@ -183,20 +192,11 @@ export function MapView() {
                 {ways && !hidden.has("vias") && (
                   <WayFilterList ways={ways.features} filters={filters} onChange={setFilters} />
                 )}
-                {/* No desktop o rodapé fica preso na base mesmo quando o painel rola. */}
-                <footer className="mt-auto flex shrink-0 flex-col gap-1 border-t bg-background pt-3 md:sticky md:-bottom-4 md:-mb-4 md:pb-3">
-                  {ways && (
-                    <p className="text-xs text-muted-foreground">
-                      Dados de {ways.meta.dataYear}. {ways.meta.source} Lojas e parte dos paraciclos: ©
-                      OpenStreetMap (ODbL).
-                    </p>
-                  )}
-                  <AboutDialog meta={ways?.meta} />
-                </footer>
               </>
             )}
           </>
         )}
+        <PanelFooter meta={ways?.meta}>{credit}</PanelFooter>
       </AppPanel>
 
       <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-40">
