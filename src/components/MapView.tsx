@@ -122,7 +122,7 @@ export function MapView() {
         {details ?? (
           <>
             <header>
-              <h1 className="text-xl font-semibold">Bicicletar</h1>
+              <h1 className="text-xl font-semibold">Ciclofor</h1>
               {/* No celular o subtítulo sai para a busca caber no painel recolhido. */}
               <p className="hidden text-sm text-muted-foreground md:block">
                 Mapa cicloviário de Fortaleza

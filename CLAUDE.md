@@ -4,7 +4,7 @@ Orientações para o Claude Code neste repositório.
 
 ## O projeto
 
-**Bicicletar** é um app web estático de mapa cicloviário de Fortaleza. Ele pega os dados abertos da
+**Ciclofor** é um app web estático de mapa cicloviário de Fortaleza. Ele pega os dados abertos da
 prefeitura e deixa clicar em cada via, estação e paraciclo, o que o mapa oficial não faz bem.
 
 - **Escopo:** só Fortaleza.

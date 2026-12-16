@@ -1,4 +1,4 @@
-# Roadmap do Bicicletar
+# Roadmap do Ciclofor
 
 Mapa cicloviário de Fortaleza, interativo e estático. A **v1** vai até o fim da Fase 4.
 Regras e detalhes dos dados estão em [`CLAUDE.md`](CLAUDE.md).

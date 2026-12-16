@@ -1,4 +1,4 @@
-# Bicicletar – mapa cicloviário de Fortaleza
+# Ciclofor – mapa cicloviário de Fortaleza
 
 Mapa interativo das vias cicláveis, estações de bicicleta compartilhada e paraciclos de Fortaleza.
 Projeto independente, **sem vínculo** com a Prefeitura nem com o sistema Bicicletar.

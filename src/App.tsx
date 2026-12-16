@@ -6,7 +6,7 @@ const queryClient = new QueryClient();
 
 function App() {
   return (
-    <ThemeProvider defaultTheme="dark" storageKey="bicicletar-theme">
+    <ThemeProvider defaultTheme="dark" storageKey="ciclofor-theme">
       <QueryClientProvider client={queryClient}>
         <MapView />
       </QueryClientProvider>

@@ -45,7 +45,7 @@ export function AboutDialog({ meta }: { meta?: DatasetMeta }) {
             <DialogTitle>Sobre e fontes</DialogTitle>
             <DialogDescription>
               Projeto independente, sem vínculo com a Prefeitura de Fortaleza nem com o sistema de
-              bicicletas compartilhadas Bicicletar.
+              bicicletas compartilhadas Bicicletar (o Ciclofor só mostra onde ficam as estações).
             </DialogDescription>
           </DialogHeader>
 
