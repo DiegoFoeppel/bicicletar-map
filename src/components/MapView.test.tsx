@@ -142,6 +142,8 @@ describe("MapView", () => {
   it("mostra a origem dos dados do OpenStreetMap em lojas e paraciclos", async () => {
     renderView(respondByFile);
 
+    await screen.findByRole("button", { name: "marcador de estacoes" });
+    fireEvent.click(screen.getByRole("button", { name: "Lojas e oficinas" }));
     fireEvent.click(await screen.findByRole("button", { name: "marcador de lojas" }));
     expect(screen.getByRole("heading", { name: "Bike Delta" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Ver ou corrigir" })).toBeTruthy();
@@ -151,6 +153,17 @@ describe("MapView", () => {
     fireEvent.click(screen.getByRole("button", { name: /Paraciclo Ômega/ }));
     expect(screen.getByText("Só para clientes")).toBeTruthy();
     expect(screen.getByText(/voluntários do OpenStreetMap/)).toBeTruthy();
+  });
+
+  it("abre só com vias e estações", async () => {
+    renderView(respondByFile);
+
+    expect(await screen.findByRole("button", { name: "marcador de estacoes" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "marcador de lojas" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "marcador de paraciclos" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Paraciclos" }));
+    expect(await screen.findByRole("button", { name: "marcador de paraciclos" })).toBeTruthy();
   });
 
   it("liga e desliga camadas", async () => {

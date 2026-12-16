@@ -26,7 +26,8 @@ export function MapView() {
   const [isOpen, setIsOpen] = useState(!isMobile);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [hidden, setHidden] = useState<ReadonlySet<LayerName>>(new Set());
+  // Ao abrir, só vias e estações: quatro camadas juntas deixam o mapa cheio demais.
+  const [hidden, setHidden] = useState<ReadonlySet<LayerName>>(new Set(["lojas", "paraciclos"]));
 
   const waysQuery = useWays();
   const stationsQuery = useStations();
