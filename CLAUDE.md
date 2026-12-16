@@ -109,7 +109,26 @@ Regras:
   `.ts`, sem `@/`.
 - Testes rodam em jsdom, sem WebGL: simule `@/components/ui/map` e confira o mapa no navegador.
 - Testes ao lado do código (`src/**/*.test.{ts,tsx}`).
-- Commits pequenos e separados por assunto. Mudanças triviais vão junto de outras relacionadas.
+- Toda tela do painel usa o mesmo rodapé (`PanelFooter`), com o crédito dos dados na base.
+
+## Git
+
+**Não commite nem envie nada antes de o usuário conferir a mudança no app e aprovar.** Testes
+passando não substituem isso. Termine o trabalho, diga onde ver e espere.
+
+Depois do ok:
+
+1. Rode `npm test`, `npm run lint` e `npm run build` antes de cada commit.
+2. Faça commits pequenos, separados por assunto, em inglês e no padrão convencional (`feat:`,
+   `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`). Mudança trivial vai junto de outra
+   relacionada.
+3. Envie (`git push`) só o que foi aprovado. Com o deploy ligado, push na `main` publica o app.
+
+- Ajustes pequenos vão direto na `main`. Mudança grande, que pode quebrar o que já funciona, vai num
+  branch `feat/...` ou `fix/...`, como no Metrofor, e entra na `main` depois do ok. Sem pull request,
+  a não ser que o usuário peça.
+- Para corrigir algo já enviado, o padrão é um commit novo. Reescrever histórico (rebase e
+  `push --force-with-lease`) só com a confirmação do usuário naquele momento.
 
 ## Referência
 
