@@ -81,7 +81,7 @@ Regras:
 
 - Licença ODbL: crédito visível, e os dados ficam em arquivos separados dos oficiais.
 - É dado de voluntários: a ficha avisa, mostra a data da última edição e leva à página do item.
-  Paraciclo do OSM aparece como "P" branco.
+  Paraciclo do OSM tem borda tracejada.
 - Paraciclo do OSM a até 50 m de um oficial é descartado, assim como os privados e os repetidos
   (`scripts/lib/osm.ts`).
 - Qualquer pessoa edita o OSM: só vira link o que for endereço http(s).
@@ -92,7 +92,12 @@ Regras:
 - As vias são desenhadas por `WaysLayer`: o `MapGeoJSON` do mapcn só responde a clique em áreas.
 - Desenhe acima das ruas do mapa base usando `labelLayerId`; o primeiro rótulo do estilo escuro fica
   abaixo das ruas.
-- Cores e traços das classes ficam só em `src/lib/ways.ts`; dos marcadores, em `src/lib/points.ts`.
+- Cores e traços das classes ficam só em `src/lib/ways.ts`; dos marcadores (neutras, uma versão por tema), em
+  `src/lib/markerIcons.ts`.
+- Ao abrir, só vias e estações; lojas e paraciclos começam desligados.
+- Estações e lojas têm ícone; paraciclos, a letra "P". Grupos não mostram número: um anel
+  em volta indica o agrupamento. Nomes aparecem ao
+  passar o mouse e, para estações e lojas, no próprio mapa a partir do zoom 15.
 - Num mesmo toque vale a prioridade estação > loja > paraciclo > via.
 - O worker do MapLibre é servido pelo app, numa alteração manual em `src/components/ui/map.tsx`.
   O original o baixa de unpkg.com, e o primeiro desenho chegou a levar 30 s.
