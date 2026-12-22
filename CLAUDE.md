@@ -64,7 +64,8 @@ Regras:
 
 - **Atribuição obrigatória**, visível no app e no README: "Fonte: Prefeitura Municipal de Fortaleza -
   Fortaleza em Mapas (Ipplan Fortaleza). Acesso via API de Dados Abertos."
-- Mostre o ano do dado na interface.
+- Mostre o ano do dado na interface: ele fica, com o nome curto da prefeitura, no crédito do canto do
+  mapa. O texto completo da atribuição fica em "Sobre e fontes".
 - **Não sugira tempo real.** "Vagas atuais" é a capacidade cadastrada, não a quantidade de bikes
   disponíveis.
 - Use a camada 533 para estações. A camada Unimed (374) não se soma a ela: 93 das suas 94 estações
@@ -109,7 +110,8 @@ Regras:
   `.ts`, sem `@/`.
 - Testes rodam em jsdom, sem WebGL: simule `@/components/ui/map` e confira o mapa no navegador.
 - Testes ao lado do código (`src/**/*.test.{ts,tsx}`).
-- Toda tela do painel usa o mesmo rodapé (`PanelFooter`), com o crédito dos dados na base.
+- Toda tela do painel usa o mesmo rodapé (`PanelFooter`), com "Sobre e fontes" na base; só item do
+  OpenStreetMap leva um aviso acima.
 
 ## Git
 

@@ -108,23 +108,20 @@ export function MapView() {
     <ParkingDetails parking={rack} onBack={back} />
   ) : null;
 
-  // O crédito do rodapé acompanha a origem do que está na tela.
+  // Só item do OpenStreetMap tem aviso no rodapé; as fontes ficam em "Sobre e fontes".
   const osmItem = shop?.properties.osm ?? rack?.properties.osm;
-  const meta = way ? ways?.meta : station ? stations?.meta : rack ? parking?.meta : ways?.meta;
-  const credit = osmItem ? (
-    <OsmCredit osm={osmItem} />
-  ) : (
-    meta && (
-      <>
-        Dados de {meta.dataYear}. {meta.source}
-        {!details && " Lojas e parte dos paraciclos: © OpenStreetMap (ODbL)."}
-      </>
-    )
-  );
 
   return (
     <main className="relative h-dvh w-full overflow-hidden">
-      <Map center={FORTALEZA.center} zoom={FORTALEZA.zoom}>
+      <Map
+        center={FORTALEZA.center}
+        zoom={FORTALEZA.zoom}
+        // Crédito curto e sempre à vista; o texto completo fica em "Sobre e fontes".
+        attributionControl={{
+          compact: true,
+          customAttribution: ways && `Dados ${ways.meta.dataYear}: Prefeitura de Fortaleza`,
+        }}
+      >
         {visibleWays && (
           <WaysLayer data={visibleWays} selectedId={way?.properties.id ?? null} onSelect={select} />
         )}
@@ -196,7 +193,7 @@ export function MapView() {
             )}
           </>
         )}
-        <PanelFooter meta={ways?.meta}>{credit}</PanelFooter>
+        <PanelFooter meta={ways?.meta}>{osmItem && <OsmCredit osm={osmItem} />}</PanelFooter>
       </AppPanel>
 
       <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-40">

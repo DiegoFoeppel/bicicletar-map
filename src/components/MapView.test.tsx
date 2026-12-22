@@ -96,14 +96,14 @@ describe("MapView", () => {
     renderView(() => new Response(JSON.stringify(dataset)));
 
     expect(screen.getByTestId("map").dataset.center).toBe(FORTALEZA.center.join(","));
-    expect(await screen.findByText(/Dados de 2026\. Fonte: teste/)).toBeTruthy();
-    expect(screen.getByRole("group", { name: "Proteção" })).toBeTruthy();
+    expect(await screen.findByRole("group", { name: "Tipo de via" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sobre e fontes" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Alternar tema" })).toBeTruthy();
   });
 
   it("abre os detalhes da via clicada e volta para os filtros", async () => {
     renderView(() => new Response(JSON.stringify(dataset)));
-    await screen.findByRole("group", { name: "Proteção" });
+    await screen.findByRole("group", { name: "Tipo de via" });
 
     fireEvent.click(screen.getByRole("button", { name: "via no mapa" }));
     expect(screen.getByRole("heading", { name: "Av. Alfa" })).toBeTruthy();
@@ -112,7 +112,7 @@ describe("MapView", () => {
     expect(screen.queryByText("Posição na via")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
-    expect(screen.getByRole("group", { name: "Proteção" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Tipo de via" })).toBeTruthy();
   });
 
   it("abre a ficha da estação e vai até o paraciclo próximo", async () => {
@@ -122,7 +122,8 @@ describe("MapView", () => {
     expect(screen.getByRole("heading", { name: "Praça Beta" })).toBeTruthy();
     expect(screen.getByText("Vagas cadastradas")).toBeTruthy();
     // o mesmo rodapé vale para todas as telas
-    expect(screen.getByRole("contentinfo").textContent).toContain("Fonte: teste");
+    // a fonte dos dados não se repete no rodapé: fica em "Sobre e fontes"
+    expect(screen.getByRole("contentinfo").textContent).not.toContain("Fonte: teste");
     expect(screen.getByRole("button", { name: "Sobre e fontes" })).toBeTruthy();
 
     fireEvent.click(await screen.findByRole("button", { name: /Mercado Gama/ }));
@@ -178,7 +179,7 @@ describe("MapView", () => {
     expect(screen.queryByRole("button", { name: "marcador de estacoes" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Vias" }));
-    expect(screen.queryByRole("group", { name: "Proteção" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Tipo de via" })).toBeNull();
   });
 
   it("mostra o erro quando os dados não carregam", async () => {
