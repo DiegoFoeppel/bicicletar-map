@@ -127,6 +127,17 @@
   html {
     @apply font-sans;
     }
+  /* Barra de rolagem fina, sem trilho e nas cores do tema. */
+  html {
+    color-scheme: light;
+    }
+  html.dark {
+    color-scheme: dark;
+    }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
+    }
   .maplibregl-popup-content {
     @apply bg-transparent! shadow-none! p-0! rounded-none!;
     }
