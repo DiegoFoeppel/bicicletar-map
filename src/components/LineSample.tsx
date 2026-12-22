@@ -1,9 +1,9 @@
 import type { ProtectionStyle } from "@/lib/ways";
 
 /** Amostra da linha como aparece no mapa (cor, espessura e traço). */
-export function LineSample({ color, width, dash }: ProtectionStyle) {
+export function LineSample({ color, width, dash }: Pick<ProtectionStyle, "color" | "width" | "dash">) {
   return (
-    <svg width="32" height="8" aria-hidden="true" className="shrink-0">
+    <svg width="32" height="8" aria-hidden="true" className="size-auto shrink-0">
       <line
         x1="2"
         y1="4"

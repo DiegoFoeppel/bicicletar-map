@@ -62,3 +62,21 @@ export const KIND_LABELS: Record<WayKind, string> = {
 };
 
 export const KIND_ORDER = Object.keys(KIND_LABELS) as WayKind[];
+
+const GREEN = PROTECTION_STYLES.separada.color;
+
+/**
+ * Visão simples, a de abertura: uma cor só, e o tipo da via muda a espessura e o traço.
+ * O nível de proteção, com uma cor por classe, fica a um toque.
+ */
+export const KIND_STYLES: Record<WayKind, Pick<ProtectionStyle, "color" | "width" | "dash">> = {
+  ciclovia: { color: GREEN, width: 4.5 },
+  ciclofaixa: { color: GREEN, width: 2 },
+  ciclorrota: { color: GREEN, width: 3.5, dash: [0.1, 1.8] },
+};
+
+export function wayStyle(protection: ProtectionClass, detailed: boolean) {
+  if (detailed) return PROTECTION_STYLES[protection];
+  if (protection === "separada") return KIND_STYLES.ciclovia;
+  return KIND_STYLES[protection === "compartilhada" ? "ciclorrota" : "ciclofaixa"];
+}

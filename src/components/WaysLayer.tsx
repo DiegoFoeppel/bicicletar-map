@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import type { GeoJSONSource, MapMouseEvent } from "maplibre-gl";
+import type { GeoJSONSource, LineLayerSpecification, MapMouseEvent } from "maplibre-gl";
 import type { FeatureCollection } from "geojson";
 import { useMap } from "@/components/ui/map";
 import { featureNear } from "@/lib/mapHit";
 import { labelLayerId } from "@/lib/mapStyle";
 import { pointLayerIds } from "@/lib/points";
-import { PROTECTION_ORDER, PROTECTION_STYLES } from "@/lib/ways";
+import type { ProtectionClass } from "@/data/types";
+import { PROTECTION_ORDER, wayStyle } from "@/lib/ways";
 
 const SOURCE = "ways";
 const SELECTED = "ways-selected";
@@ -13,19 +14,35 @@ const HIT = "ways-hit";
 
 const layerId = (protection: string) => `ways-${protection}`;
 
+function lineStyle(protection: ProtectionClass, detailed: boolean) {
+  const { color, width, dash } = wayStyle(protection, detailed);
+  const layout: LineLayerSpecification["layout"] = {
+    "line-cap": dash && dash[0] >= 1 ? "butt" : "round",
+    "line-join": "round",
+  };
+  const paint: LineLayerSpecification["paint"] = {
+    "line-color": color,
+    "line-width": ["interpolate", ["linear"], ["zoom"], 11, width * 0.6, 15, width * 1.4],
+    ...(dash ? { "line-dasharray": dash } : {}),
+  };
+  return { layout, paint, dash };
+}
+
 type Props = {
   data: FeatureCollection;
   selectedId: string | null;
+  /** Uma cor por nível de proteção, em vez da visão simples. */
+  detailed?: boolean;
   onSelect: (id: string | null) => void;
 };
 
 /** Desenha as vias. O MapGeoJSON do mapcn só responde a cliques em áreas, não em linhas. */
-export function WaysLayer({ data, selectedId, onSelect }: Props) {
+export function WaysLayer({ data, selectedId, detailed = false, onSelect }: Props) {
   const { map, isLoaded, resolvedTheme } = useMap();
-  const latest = useRef({ data, selectedId, onSelect });
+  const latest = useRef({ data, selectedId, detailed, onSelect });
 
   useEffect(() => {
-    latest.current = { data, selectedId, onSelect };
+    latest.current = { data, selectedId, detailed, onSelect };
   });
 
   useEffect(() => {
@@ -53,19 +70,15 @@ export function WaysLayer({ data, selectedId, onSelect }: Props) {
     );
     // A mais protegida é desenhada por último, por cima das outras.
     for (const protection of [...PROTECTION_ORDER].reverse()) {
-      const { color, width, dash } = PROTECTION_STYLES[protection];
+      const { layout, paint } = lineStyle(protection, latest.current.detailed);
       map.addLayer(
         {
           id: layerId(protection),
           type: "line",
           source: SOURCE,
           filter: ["==", ["get", "protection"], protection],
-          layout: { "line-cap": dash && dash[0] >= 1 ? "butt" : "round", "line-join": "round" },
-          paint: {
-            "line-color": color,
-            "line-width": ["interpolate", ["linear"], ["zoom"], 11, width * 0.6, 15, width * 1.4],
-            ...(dash ? { "line-dasharray": dash } : {}),
-          },
+          layout,
+          paint,
         },
         beforeId,
       );
@@ -107,6 +120,20 @@ export function WaysLayer({ data, selectedId, onSelect }: Props) {
     // O tema troca o estilo do mapa, o que recria as camadas e passa por isLoaded.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, isLoaded]);
+
+  // Trocar de visão só repinta as linhas: recriar as camadas fazia o mapa piscar.
+  useEffect(() => {
+    if (!map || !isLoaded) return;
+    for (const protection of PROTECTION_ORDER) {
+      const id = layerId(protection);
+      if (!map.getLayer(id)) continue;
+      const { layout, paint, dash } = lineStyle(protection, detailed);
+      map.setLayoutProperty(id, "line-cap", layout?.["line-cap"]);
+      map.setPaintProperty(id, "line-color", paint?.["line-color"]);
+      map.setPaintProperty(id, "line-width", paint?.["line-width"]);
+      map.setPaintProperty(id, "line-dasharray", dash);
+    }
+  }, [map, isLoaded, detailed]);
 
   useEffect(() => {
     if (!map || !isLoaded) return;

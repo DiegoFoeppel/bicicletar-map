@@ -11,11 +11,18 @@ const ways = [way("ciclovia", "separada"), way("ciclofaixa", "tachao")];
 
 function Harness() {
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [detailed, setDetailed] = useState(false);
   const visible = ways.filter((w) => isVisible(w, filters)).map((w) => w.properties.kind);
   return (
     <>
       <output>{visible.join(",")}</output>
-      <WayFilterList ways={ways} filters={filters} onChange={setFilters} />
+      <WayFilterList
+        ways={ways}
+        filters={filters}
+        onChange={setFilters}
+        detailed={detailed}
+        onDetailedChange={setDetailed}
+      />
     </>
   );
 }
@@ -28,10 +35,16 @@ describe("WayFilterList", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ciclovia" }));
     expect(output.textContent).toBe("ciclofaixa");
 
+    fireEvent.click(screen.getByRole("button", { name: "Ver nível de proteção" }));
     fireEvent.click(screen.getByRole("button", { name: /Só tachão/ }));
     expect(output.textContent).toBe("");
 
     fireEvent.click(screen.getByRole("button", { name: "Mostrar tudo" }));
+    expect(output.textContent).toBe("ciclovia,ciclofaixa");
+
+    // voltar à visão simples não deixa um filtro de proteção escondido
+    fireEvent.click(screen.getByRole("button", { name: /Só tachão/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar à visão simples" }));
     expect(output.textContent).toBe("ciclovia,ciclofaixa");
   });
 });

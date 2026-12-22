@@ -93,6 +93,8 @@ Regras:
 - As vias são desenhadas por `WaysLayer`: o `MapGeoJSON` do mapcn só responde a clique em áreas.
 - Desenhe acima das ruas do mapa base usando `labelLayerId`; o primeiro rótulo do estilo escuro fica
   abaixo das ruas.
+- O mapa abre numa visão simples (uma cor; espessura e traço indicam o tipo); o botão "Ver nível de
+  proteção" mostra uma cor por classe.
 - Cores e traços das classes ficam só em `src/lib/ways.ts`; dos marcadores (neutras, uma versão por tema), em
   `src/lib/markerIcons.ts`.
 - Ao abrir, só vias e estações; lojas e paraciclos começam desligados.

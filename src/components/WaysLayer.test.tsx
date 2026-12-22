@@ -13,6 +13,8 @@ const fakeMap = {
   getLayer: (id: string) => layers.has(id),
   removeLayer: (id: string) => layers.delete(id),
   setFilter: vi.fn(),
+  setPaintProperty: vi.fn(),
+  setLayoutProperty: vi.fn(),
   queryRenderedFeatures: vi.fn(),
   on: (name: string, handler: (event: unknown) => void) => (handlers[name] = handler),
   off: vi.fn(),
@@ -42,5 +44,14 @@ describe("WaysLayer", () => {
 
     view.unmount();
     expect(layers.size).toBe(0);
+  });
+
+  it("troca de visão só repintando, sem recriar a fonte", () => {
+    const view = render(<WaysLayer data={data} selectedId={null} onSelect={vi.fn()} />);
+    fakeMap.addSource.mockClear();
+
+    view.rerender(<WaysLayer data={data} selectedId={null} detailed onSelect={vi.fn()} />);
+    expect(fakeMap.addSource).not.toHaveBeenCalled();
+    expect(fakeMap.setPaintProperty).toHaveBeenCalledWith("ways-tachao", "line-color", "#e69f00");
   });
 });

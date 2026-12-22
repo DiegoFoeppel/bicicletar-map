@@ -26,6 +26,7 @@ export function MapView() {
   const [isOpen, setIsOpen] = useState(!isMobile);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [detailed, setDetailed] = useState(false);
   // Ao abrir, só vias e estações: quatro camadas juntas deixam o mapa cheio demais.
   const [hidden, setHidden] = useState<ReadonlySet<LayerName>>(new Set(["lojas", "paraciclos"]));
 
@@ -123,7 +124,12 @@ export function MapView() {
         }}
       >
         {visibleWays && (
-          <WaysLayer data={visibleWays} selectedId={way?.properties.id ?? null} onSelect={select} />
+          <WaysLayer
+            data={visibleWays}
+            selectedId={way?.properties.id ?? null}
+            detailed={detailed}
+            onSelect={select}
+          />
         )}
         {parking && !hidden.has("paraciclos") && (
           <PointsLayer
@@ -187,7 +193,13 @@ export function MapView() {
                   onToggle={(layer) => setHidden((current) => toggle(current, layer))}
                 />
                 {ways && !hidden.has("vias") && (
-                  <WayFilterList ways={ways.features} filters={filters} onChange={setFilters} />
+                  <WayFilterList
+                    ways={ways.features}
+                    filters={filters}
+                    onChange={setFilters}
+                    detailed={detailed}
+                    onDetailedChange={setDetailed}
+                  />
                 )}
               </>
             )}
